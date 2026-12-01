@@ -201,8 +201,8 @@ let contentH=0;
 const dims=()=>{document.documentElement.style.setProperty('--rfont',S.font==='arial'?'Arial,Helvetica,"Liberation Sans",sans-serif':'"Times New Roman",Times,"Liberation Serif",serif');return DIMS[S.paper]||DIMS.letter;};
 function renderPreview(M){
   const D=dims();
-  $('#resume').innerHTML=resumeHTML(M);
-  contentH=$('#resume').offsetHeight;
+  $('#resumeDoc').innerHTML=resumeHTML(M);
+  contentH=$('#resumeDoc').offsetHeight;
   const paper=$('#paper'),stage=$('#stage'),scaler=$('#scaler');
   const s=Math.min(1,(stage.clientWidth-24)/D.w);
   const full=Math.max(D.h,contentH+144);
@@ -266,7 +266,7 @@ function runChecks(M,d){
 /* Put the dashed page line where the exported PDF really breaks, by lining the PDF's section positions up with the preview's. */
 function placePageLine(over){
   const pg=$('#pgline'),D=dims(),def=D.h-72;pg.style.top=def+'px';
-  const pf=over?pdfFit(model(S)):null,hs=[...document.querySelectorAll('#resume .r-h')];
+  const pf=over?pdfFit(model(S)):null,hs=[...document.querySelectorAll('#resumeDoc .r-h')];
   if(!pf||!pf.marks||pf.marks.length!==hs.length||!hs.length)return;
   const pts=[[0,72]].concat(pf.marks.map((a,i)=>[a,hs[i].offsetTop])).concat([[pf.total,72+contentH]]);
   const t=pf.usable;let top=def;
@@ -399,14 +399,21 @@ function setIn(o,path,val){const k=path.split('.');for(let i=0;i<k.length-1;i++)
 
 const GF=(label,path,val,o)=>{o=o||{};const el=o.area?`<textarea data-d="${path}" rows="${o.rows||3}">${esc(val)}</textarea>`:`<input data-d="${path}" value="${esc(val)}" autocomplete="off">`;return `<label class="f ${o.full?'full':''}"><span>${esc(label)}</span>${el}</label>`;};
 const GS=(label,path,val,opts,full)=>`<label class="f ${full?'full':''}"><span>${esc(label)}</span><select data-d="${path}">${opts.map(o=>`<option value="${o[0]}"${o[0]===val?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
-const jobCard=()=>`<section class="card"><h2>Job target</h2><p class="hint">Shared by the cover letter, email and interview prep. Your contact details come from the Resume tab.</p><div class="grid">
+const jobFields=()=>`<p class="hint">Shared by the cover letter, email and interview prep. Your contact details come from the Resume tab.</p><div class="grid">
   ${GF('Position applied for','job.position',D.job.position,{full:1})}${GF('Company','job.company',D.job.company,{full:1})}
   ${GF('Hiring manager (e.g., Ms. Ana Reyes)','job.recFull',D.job.recFull)}${GF('Their position','job.recPos',D.job.recPos)}
   ${GF('Company address (optional)','job.compAddr',D.job.compAddr,{full:1})}${GF('Recipient email (optional)','job.recEmail',D.job.recEmail,{full:1})}
-  ${GF('Where you found the job','job.source',D.job.source,{full:1})}${GF('One-line pitch (used in the email)','job.pitch',D.job.pitch,{area:1,rows:2,full:1})}${GF('Job description (paste the posting; used by AI tailoring, the AI letter and interview prep)','job.desc',D.job.desc,{area:1,rows:5,full:1})}</div></section>`;
+  ${GF('Where you found the job','job.source',D.job.source,{full:1})}${GF('One-line pitch (used in the email)','job.pitch',D.job.pitch,{area:1,rows:2,full:1})}${GF('Job description (paste the posting; used by AI tailoring, the AI letter and interview prep)','job.desc',D.job.desc,{area:1,rows:5,full:1})}</div>`;
+/* The job target shows as one line, with Edit opening the full form. It starts open while nothing is filled in. */
+let jobOpen=null;
+const jobLine=()=>[D.job.position,D.job.company].map(x=>(x||'').trim()).filter(Boolean).join(' at ')||'Not set yet';
+function jobSummary(){
+  if(jobOpen===null&&jobLine()==='Not set yet')jobOpen=true;
+  return`<section class="job"><div class="job-sum"><div><b>Job target</b><span>${esc(jobLine())}</span></div><button type="button" class="job-edit" aria-expanded="${!!jobOpen}">${jobOpen?'Done':'Edit'}</button></div><div class="job-fields"${jobOpen?'':' hidden'}>${jobFields()}</div></section>`;
+}
 function renderCoverForm(){
   const c=D.cover;
-  $('#cForm').innerHTML=jobCard()+`<section class="card"><h2>Letter content</h2><div class="grid">
+  $('#cForm').innerHTML=jobSummary()+`<section class="card"><h2>Letter content</h2><div class="grid">
     ${GF('Date','cover.date',c.date)}${GS('Tone','cover.tone',c.tone,[['formal','Formal'],['warm','Warm and enthusiastic']])}
     ${GF('Opening hook (optional, one sentence)','cover.hook',c.hook,{area:1,rows:2,full:1})}
     ${GF('Most recent role (e.g., Junior SOC Analyst at ABC Corp.)','cover.roleLine',c.roleLine,{full:1})}
@@ -427,15 +434,18 @@ function renderEmailForm(){
   else if(t==='accept')f=GF('Start date','email.startDate',e.startDate)+GF('Confirmed terms (optional)','email.offer',e.offer);
   else if(t==='decline')f=GF('Reason (optional, kept brief)','email.declineReason',e.declineReason,{area:1,rows:2,full:1});
   else if(t==='resign')f=GF('Last working day','email.lastDay',e.lastDay)+GF('Note (optional)','email.resignNote',e.resignNote,{area:1,rows:2,full:1});
-  $('#eForm').innerHTML=jobCard()+`<section class="card"><h2>Email details</h2>${t==='resign'?'<p class="hint">For a resignation, enter your current position and employer in the Job target card, and your manager under Hiring manager.</p>':''}${t==='reference'?'<p class="hint">This email goes to the person you are asking, not to the employer.</p>':''}<div class="grid">${GS('Type of email','email.type',t,TYPES,1)}${f}</div></section>`;
+  $('#eForm').innerHTML=jobSummary()+`<section class="card"><h2>Email details</h2>${t==='resign'?'<p class="hint">For a resignation, enter your current position and employer in the Job target card, and your manager under Hiring manager.</p>':''}${t==='reference'?'<p class="hint">This email goes to the person you are asking, not to the employer.</p>':''}<div class="grid">${GS('Type of email','email.type',t,TYPES,1)}${f}</div></section>`;
 }
 function onDocField(e){
   const p=e.target.dataset&&e.target.dataset.d;if(!p)return;
   setIn(D,p,e.target.value);
+  if(p.indexOf('job.')===0){jobOpen=true;document.querySelectorAll('.job-sum span').forEach(x=>{x.textContent=jobLine();});}
   if(p==='email.type')renderEmailForm();
   refreshActive();saveDocs();
 }
-['#cForm','#eForm'].forEach(sel=>{$(sel).addEventListener('input',onDocField);$(sel).addEventListener('change',onDocField);});
+['#cForm','#eForm','#iForm'].forEach(sel=>{$(sel).addEventListener('input',onDocField);$(sel).addEventListener('change',onDocField);
+  $(sel).addEventListener('click',e=>{const b=e.target.closest('.job-edit');if(!b)return;jobOpen=!jobOpen;
+    b.textContent=jobOpen?'Done':'Edit';b.setAttribute('aria-expanded',String(jobOpen));b.closest('.job').querySelector('.job-fields').hidden=!jobOpen;});});
 
 const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
 const sentence=t=>{t=(t||'').trim();return /[.!?]$/.test(t)?t:t+'.';};
@@ -492,7 +502,11 @@ function fit(ids){
   const pg=$(ids.pg);pg.style.top=(D_.h-72)+'px';pg.className='pgline'+(h>D_.h-144?' over':'');
   return h;
 }
+/* The button that opens each checklist shows how many checks still need attention. */
+const CHECK_BUTTONS={'#checks':['#bChecks','ATS checklist'],'#cChecks':['#bCChecks','Checklist'],'#eChecks':['#bEChecks','Checklist']};
 function drawChecks(sel,arr,chip){
+  const btn=CHECK_BUTTONS[sel],left=arr.filter(x=>x.l!=='ok').length;
+  if(btn)$(btn[0]).textContent=btn[1]+(left?' ('+left+' to fix)':' \u2713');
   const li=x=>`<li><span class="dot ${x.l}" aria-hidden="true">${x.l==='ok'?'&#10003;':'!'}</span><span>${esc(x.t)}</span></li>`;
   const bad=arr.filter(x=>x.l!=='ok'),ok=arr.filter(x=>x.l==='ok');
   $(sel).innerHTML=(bad.length?`<ul>${bad.map(li).join('')}</ul>`:`<p class="okline"><span class="dot ok" aria-hidden="true">&#10003;</span><span>All ${ok.length} checks passed.</span></p>`)
@@ -616,25 +630,48 @@ document.addEventListener('click',e=>{
   if(vb){const m=vb.closest('main');m.dataset.view=vb.dataset.view;m.querySelectorAll('.mtoggle button').forEach(b=>b.setAttribute('aria-pressed',String(b===vb)));refreshActive();window.scrollTo(0,0);}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.menu .pop:not([hidden])');if(o){const b=o.previousElementSibling;closeMenus();if(b)b.focus();}}});
-const OPEN={};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('acc')&&d.dataset.key)OPEN[d.dataset.key]=d.open;},true);
-function tidy(root){
-  root.querySelectorAll(':scope>section.card').forEach((sec,idx)=>{
-    const h=sec.querySelector(':scope>h2');if(!h)return;
-    const title=h.textContent,key=root.id+'|'+title;
-    const det=document.createElement('details');det.className='acc';det.dataset.key=key;
-    det.open=key in OPEN?OPEN[key]:(root.id==='form'?title==='Contact':root.id==='iForm'?idx<2:true);
-    const sum=document.createElement('summary');sum.textContent=title;
-    const n=sec.querySelectorAll(':scope>.entry').length;
-    if(n){const m=document.createElement('span');m.className='meta';m.textContent=n;sum.appendChild(m);}
-    const body=document.createElement('div');body.className='body';
-    h.remove();while(sec.firstChild)body.appendChild(sec.firstChild);
-    det.append(sum,body);sec.replaceWith(det);
-  });
+/* Resume tab: a section menu on the left shows one part of the form at a time. */
+const R_SETUP=['Version & format','Tailor & import'];
+let rSec='Contact';
+const rSections=()=>[...document.querySelectorAll('#form>section.card')];
+const secName=s=>s.querySelector(':scope>h2').textContent;
+function paginate(){
+  const form=$('#form'),secs=rSections();
+  if(!secs.length||form.querySelector(':scope>.pager'))return;
+  if(!secs.some(s=>secName(s)===rSec))rSec='Contact';
+  const item=s=>{const n=s.querySelectorAll(':scope>.entry').length,t=secName(s);return`<button type="button" data-sec="${esc(t)}"><span>${esc(t)}</span>${n?`<small>${n}</small>`:''}</button>`;};
+  const group=(label,list)=>`<div class="rgroup"><b>${label}</b>${list.map(item).join('')}</div>`;
+  $('#rNav').innerHTML=group('Sections',secs.filter(s=>R_SETUP.indexOf(secName(s))<0))+group('Setup',secs.filter(s=>R_SETUP.indexOf(secName(s))>=0));
+  const pager=document.createElement('div');pager.className='pager';form.appendChild(pager);
+  showSection(rSec);
 }
-const TIDY=['form','cForm','eForm','iForm','pForm','iSide','pSide'];
-const mo=new MutationObserver(()=>TIDY.forEach(id=>{const r=document.getElementById(id);if(r&&r.querySelector(':scope>section.card'))tidy(r);}));
-TIDY.forEach(id=>mo.observe(document.getElementById(id),{childList:true}));
+function showSection(name){
+  rSec=name;
+  const secs=rSections(),setup=R_SETUP.indexOf(name)>=0;
+  secs.forEach(s=>{s.hidden=secName(s)!==name;});
+  document.querySelectorAll('#rNav [data-sec]').forEach(b=>{if(b.dataset.sec===name)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  /* Keeps the chosen section visible when the menu is a sideways-scrolling row. */
+  const nav=$('#rNav'),on=nav.querySelector('[aria-current]');
+  if(on&&nav.scrollWidth>nav.clientWidth){const a=on.getBoundingClientRect(),b=nav.getBoundingClientRect();if(a.left<b.left||a.right>b.right)nav.scrollLeft+=a.left-b.left-8;}
+  const bar=$('#form>.fmtbar');if(bar)bar.hidden=setup;
+  const order=secs.map(secName).filter(t=>R_SETUP.indexOf(t)<0),i=order.indexOf(name);
+  const step=(t,label,cls)=>t?`<button type="button" class="${cls}" data-sec="${esc(t)}">${label}</button>`:'';
+  $('#form>.pager').innerHTML=setup?'':step(order[i-1],'&larr; '+esc(order[i-1]||''),'prev')+step(order[i+1],esc(order[i+1]||'')+' &rarr;','next pri');
+}
+['#rNav','#form'].forEach(sel=>$(sel).addEventListener('click',e=>{
+  const b=e.target.closest('button[data-sec]');if(!b)return;
+  showSection(b.dataset.sec);
+  if(sel==='#form'){$('#form').scrollIntoView({block:'start'});const n=$('#rNav [aria-current]');if(n)n.focus({preventScroll:true});}
+}));
+new MutationObserver(paginate).observe($('#form'),{childList:true});
+
+/* Sub-tabs on Interview and PH tools show one task at a time. */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.subtabs button');if(!b)return;
+  const main=b.closest('main');main.dataset.sub=b.dataset.sub;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  if(main.id==='paneInterview'){stopPractice();drawPractice();}
+});
 
 let tab='resume';
 const PANES={guide:'#paneGuide',resume:'#paneResume',cover:'#paneCover',email:'#paneEmail',tracker:'#paneTracker',interview:'#paneInterview',ph:'#panePh'};
@@ -704,7 +741,7 @@ $('#fImport').addEventListener('change',e=>{const f=e.target.files[0];e.target.v
 /* AI helper */
 let AI;
 (async()=>{try{AI=(window.claude&&window.claude.use)?await window.claude.use('sample'):null;}catch(e){AI=null;}
-  if(!AI)document.querySelectorAll('.ai-only').forEach(el=>{el.hidden=true;});})();
+  if(!AI)document.body.classList.add('no-ai');})();
 function aiErr(e){const c=e&&e.code;
   return c==='not_granted'?'Claude access was not allowed for this page.':c==='rate_limited'?'Too many requests right now. Try again in a minute.':c==='cancelled'?'':c==='invalid_json'?'The AI reply could not be read. Try again.':c==='sampling_disabled'?'Claude is not available for this account.':'The AI request failed ('+(c||'unknown error')+'). Try again.';}
 async function askJSON(prompt,statusSel){
@@ -1069,7 +1106,7 @@ function renderTracker(){
     <td class="c-applied" data-label="Applied"><input type="date" aria-label="Applied" data-t="applied" value="${esc(r.applied)}"></td>
     <td class="c-wide c-status" data-label="Status"><select aria-label="Status" data-t="status" data-status="${esc(r.status)}">${STAT.map(x=>`<option${x===r.status?' selected':''}>${x}</option>`).join('')}</select>${showsInterview(r)?`<input type="datetime-local" data-t="interview" value="${esc(r.interview)}" aria-label="Interview date and time" title="Interview date and time">`:''}</td>
     <td class="c-follow" data-label="Follow up"><input type="date" aria-label="Follow up" data-t="follow" value="${esc(r.follow)}"></td><td class="c-wide" data-label="Notes"><input aria-label="Notes" data-t="notes" value="${esc(r.notes)}"></td>
-    <td class="c-wide c-actions"><div class="t-actions"><span class="t-due">${dueHtml(r)}</span><span class="t-btns"><button data-ta="details" aria-expanded="${tOpen.has(r.id)}"${tOpen.has(r.id)?` aria-controls="det-${r.id}"`:''}>${detailsLabel(r)}</button> <button data-ta="mail">Follow-up email</button> <button data-ta="del" title="Delete" aria-label="Delete">&times;</button></span></div></td></tr>${tOpen.has(r.id)?detailsHtml(r):''}`).join('')}</tbody></table>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<p class="hint">No applications yet.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div>';
+    <td class="c-wide c-actions"><div class="t-actions"><span class="t-due">${dueHtml(r)}</span><span class="t-btns"><button data-ta="details" aria-expanded="${tOpen.has(r.id)}"${tOpen.has(r.id)?` aria-controls="det-${r.id}"`:''}>${detailsLabel(r)}</button> <button data-ta="mail">Follow-up email</button> <button data-ta="del" title="Delete" aria-label="Delete">&times;</button></span></div></td></tr>${tOpen.has(r.id)?detailsHtml(r):''}`).join('')}</tbody></table>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
 }
 $('#tTable').addEventListener('click',e=>{const b=e.target.closest('[data-te]');if(b)$(b.dataset.te==='add'?'#tAdd':'#tSample').click();});
 $('#tSearch').addEventListener('input',e=>{tQuery=e.target.value.trim().toLowerCase();renderTracker();});
@@ -1166,17 +1203,23 @@ $('#tCsv').onclick=()=>{
 };
 
 /* Insights pop-ups: close with the button, Esc or a click outside. */
-let tDlg=null;
-function closeDialog(){if(!tDlg)return;tDlg.hidden=true;tDlg=null;$('#tInsightsBtn').focus();}
-function openDialog(sel){closeMenus();tDlg=$(sel);tDlg.hidden=false;tDlg.querySelector('[data-close]').focus();}
-$('#tStatsBtn').onclick=()=>openDialog('#tStatsDlg');
-$('#tOffersBtn').onclick=()=>openDialog('#tOffersDlg');
-['#tStatsDlg','#tOffersDlg'].forEach(sel=>$(sel).addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close]'))closeDialog();}));
+let tDlg=null,tBack=null;
+function closeDialog(){if(!tDlg)return;tDlg.hidden=true;tDlg=null;tBack.focus();}
+function openDialog(sel,back){closeMenus();tDlg=$(sel);tBack=$(back);tDlg.hidden=false;tDlg.querySelector('[data-close]').focus();}
+$('#tStatsBtn').onclick=()=>openDialog('#tStatsDlg','#tInsightsBtn');
+$('#tOffersBtn').onclick=()=>openDialog('#tOffersDlg','#tInsightsBtn');
+$('#bChecks').onclick=()=>openDialog('#rChecksDlg','#bChecks');
+$('#bCChecks').onclick=()=>openDialog('#cChecksDlg','#bCChecks');
+$('#bEChecks').onclick=()=>openDialog('#eChecksDlg','#bEChecks');
+['#tStatsDlg','#tOffersDlg','#rChecksDlg','#cChecksDlg','#eChecksDlg'].forEach(sel=>$(sel).addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close]'))closeDialog();}));
 document.addEventListener('keydown',e=>{
   if(!tDlg)return;
   if(e.key==='Escape')closeDialog();
-  /* Close is the only control inside, so Tab stays on it. */
-  else if(e.key==='Tab'){e.preventDefault();tDlg.querySelector('[data-close]').focus();}
+  /* Tab stays inside the pop-up. */
+  else if(e.key==='Tab'){
+    const list=[...tDlg.querySelectorAll('button,summary,a[href]')].filter(x=>x.offsetParent),i=list.indexOf(document.activeElement);
+    e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus();
+  }
 });
 window.addEventListener('hashchange',closeDialog);
 
@@ -1287,12 +1330,10 @@ function allQuestions(){
   if(/secur|\bsoc\b|cyber|infosec|incident|siem|network/.test(ctx))q=q.concat(SEC_Q);
   return q;
 }
-function renderInterviewForm(){
-  $('#iForm').innerHTML=jobCard()+`<section class="card"><h2>AI interview coach</h2><p class="hint">Claude reads your active resume and the job posting, then writes likely questions with STAR answer drafts built only from facts in your resume. Missing details are marked [add detail]. You still need to practice them out loud.</p>
+function renderInterviewForm(){$('#iForm').innerHTML=jobSummary();}
+const aiCoach=()=>`<section class="card${I.ai.length?'':' ai-only'}" data-pane="questions"><h2>AI interview coach</h2><p class="hint">Claude reads your active resume and the job posting, then writes likely questions with STAR answer drafts built only from facts in your resume. Missing details are marked [add detail]. You still need to practice them out loud.</p>
     <div class="toolbar"><button id="iAi" class="pri ai-only">Generate tailored questions</button>${I.ai.length?'<button id="iAiClear">Clear AI questions</button>':''}</div><div class="status" id="iStatus"></div></section>`;
-}
-$('#iForm').addEventListener('input',onDocField);$('#iForm').addEventListener('change',onDocField);
-$('#iForm').addEventListener('click',e=>{if(e.target.id==='iAi')interviewAI();if(e.target.id==='iAiClear'){I.ai=[];saveI();renderInterviewForm();renderInterview();}});
+$('#paneInterview').addEventListener('click',e=>{if(e.target.id==='iAi')interviewAI();if(e.target.id==='iAiClear'){I.ai=[];saveI();renderInterview();}});
 let pcur=null,ptimer=null,pleft=120;
 const mmss=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 function stopPractice(){if(ptimer){clearInterval(ptimer);ptimer=null;}}
@@ -1329,19 +1370,19 @@ function renderInterview(){
   const bank=allQuestions(),groups={};bank.forEach(q=>{(groups[q.c]=groups[q.c]||[]).push(q);});
   const bullets=[];['experience','projects','leadership'].forEach(k=>S[k].forEach(e=>bulletsOf(e.bullets).forEach(b=>bullets.push({b:b,where:[e.title,e.org].filter(Boolean).join(', ')}))));
   $('#iSide').innerHTML=
-   `<section class="card"><h2>Practice</h2><div id="iPractice"></div></section>`+
-   (I.ai.length?`<section class="card"><h2>Tailored questions (AI drafts)</h2>${I.ai.map((a,i)=>`<details ${i===0?'open':''} style="margin:0 0 8px"><summary style="cursor:pointer;color:var(--ink);font-weight:600">${esc(a.question)}</summary>
+   `<section class="card" data-pane="practice"><h2>Practice</h2><div id="iPractice"></div></section>`+aiCoach()+
+   (I.ai.length?`<section class="card" data-pane="questions"><h2>Tailored questions (AI drafts)</h2>${I.ai.map((a,i)=>`<details ${i===0?'open':''} style="margin:0 0 8px"><summary style="cursor:pointer;color:var(--ink);font-weight:600">${esc(a.question)}</summary>
       <div class="tip" style="margin:6px 0">${esc(a.category)}${a.why?': '+esc(a.why):''}</div>
       ${['situation','task','action','result'].map(k=>a.star[k]?`<div style="margin:3px 0"><b>${k.charAt(0).toUpperCase()+k.slice(1)}:</b> ${esc(a.star[k])}</div>`:'').join('')}
       <button data-copy="${esc(starCompose({s:a.star.situation,t:a.star.task,a:a.star.action,r:a.star.result}))}" style="margin-top:6px">Copy answer</button></details>`).join('')}</section>`:'')+
-   `<section class="card"><h2>Question bank${S.preset==='ph'?' (with Philippine questions)':''}</h2>${Object.keys(groups).map(g=>`<details style="margin:0 0 6px"><summary style="cursor:pointer;color:var(--ink);font-weight:600">${esc(g)} (${groups[g].length})</summary>${groups[g].map(q=>`<div class="qcard" style="margin:6px 0 0"><div class="q">${esc(q.q)}</div><div class="tip">${esc(q.t)}</div></div>`).join('')}</details>`).join('')}</section>`+
-   `<section class="card"><h2>STAR builder from your resume</h2><p class="hint">Each bullet is the Action. Add the Situation and Task, and finish with the Result (include a number). Your notes are saved in this browser.</p>${bullets.length?bullets.map(x=>{
+   `<section class="card" data-pane="questions"><h2>Question bank${S.preset==='ph'?' (with Philippine questions)':''}</h2>${Object.keys(groups).map(g=>`<details class="qgroup"><summary><span>${esc(g)}</span><small>${groups[g].length}</small></summary>${groups[g].map(q=>`<div class="qcard" style="margin:6px 0 0"><div class="q">${esc(q.q)}</div><div class="tip">${esc(q.t)}</div></div>`).join('')}</details>`).join('')}</section>`+
+   `<section class="card" data-pane="star"><h2>STAR builder from your resume</h2><p class="hint">Each bullet is the Action. Add the Situation and Task, and finish with the Result (include a number). Your notes are saved in this browser.</p>${bullets.length?bullets.map(x=>{
       const key=hashStr(x.b),st=I.star[key]||{},a=st.a!==undefined?st.a:x.b;
       return `<div class="qcard" data-key="${key}"><div class="cat">${esc(x.where)}</div>
-        <label class="f"><span>Situation</span><input data-star="s" value="${esc(st.s||'')}"></label>
+        <div class="grid"><label class="f"><span>Situation</span><input data-star="s" value="${esc(st.s||'')}"></label>
         <label class="f"><span>Task</span><input data-star="t" value="${esc(st.t||'')}"></label>
-        <label class="f"><span>Action</span><input data-star="a" value="${esc(a)}"></label>
-        <label class="f"><span>Result</span><input data-star="r" value="${esc(st.r||'')}"></label>
+        <label class="f full"><span>Action</span><input data-star="a" value="${esc(a)}"></label>
+        <label class="f full"><span>Result</span><input data-star="r" value="${esc(st.r||'')}"></label></div>
         <div class="tip" style="margin:6px 0" data-comp>${esc(starCompose({s:st.s,t:st.t,a:a,r:st.r}))}</div>
         <button data-copycomp>Copy answer</button></div>`;}).join(''):'<p class="hint">Add experience bullets on the Resume tab to build STAR answers.</p>'}</section>`;
   drawPractice();
@@ -1427,24 +1468,22 @@ function pdsMissing(){
   return out;
 }
 function renderPhForm(){
-  $('#pForm').innerHTML=`<section class="card"><h2>Declaration &amp; data privacy</h2>
+  $('#pForm').innerHTML=`<section class="card" data-pane="wording"><h2>Declaration &amp; data privacy</h2>
     <p class="hint">Philippine employers often expect a "true and correct" statement, and many ask for consent under the Data Privacy Act of 2012 (RA 10173). Choose a line to add to the end of your resume, or copy the wording for emails and forms.</p>
     ${SEL('Line at the end of your resume','declaration',S.declaration,[['none','None'],['certify','"True and correct" statement'],['consent','Statement + data privacy consent']],1)}
-    <p class="hint" style="margin:8px 0 0">Applies to the active version: <b>${esc(activeV().name)}</b>. It does not appear in Harvard / US mode.</p></section>
-    <section class="card"><h2>Personal Data Sheet (CS Form 212)</h2>
-    <p class="hint">Government agencies usually require the Civil Service Commission's Personal Data Sheet in addition to a resume. The official form is a fixed template you complete yourself, so this tool builds a worksheet from your active resume, with dates and education levels in the format the form asks for, and lists what you still need to prepare. Always download the current official form from the CSC and check the job posting for what is required.</p></section>`;
+    <p class="hint" style="margin:8px 0 0">Applies to the active version: <b>${esc(activeV().name)}</b>. It does not appear in Harvard / US mode.</p></section>`;
 }
 $('#pForm').addEventListener('change',e=>{onField(e);renderPhSide();});
 function renderPhSide(){
   const co=(D.job.company||'').trim()||'[company]';
   const block=(t,x)=>`<div style="margin-bottom:12px"><b style="font-size:12px">${esc(t)}</b><div class="pre" style="max-height:none;margin:4px 0 6px">${esc(x)}</div><button data-copy="${esc(x)}">Copy</button></div>`;
-  $('#pSide').innerHTML=`<section class="card"><h2>Ready-to-paste wording</h2>
+  $('#pSide').innerHTML=`<section class="card" data-pane="wording"><h2>Ready-to-paste wording</h2>
     ${block('Resume declaration',DECL)}
     ${block('Data privacy consent (resume or application form)','I consent to the collection, use and processing of my personal data by '+co+' for recruitment purposes, in accordance with the Data Privacy Act of 2012 (Republic Act No. 10173).')}
     ${block('Email footer','By sending this application, I consent to the processing of my personal data for recruitment purposes under the Data Privacy Act of 2012 (RA 10173).')}</section>
-    <section class="card"><h2>PDS worksheet</h2><div class="toolbar"><button id="pCopy" class="pri">Copy worksheet</button><button id="pTxt">Download .txt</button></div>
+    <section class="card" data-pane="pds"><h2>PDS worksheet (CS Form 212)</h2><p class="hint">Government agencies usually require the Civil Service Commission's Personal Data Sheet in addition to a resume. The official form is a fixed template you complete yourself, so this tool builds a worksheet from your active resume, with dates and education levels in the format the form asks for, and lists what you still need to prepare. Always download the current official form from the CSC and check the job posting for what is required.</p><div class="toolbar"><button id="pCopy" class="pri">Copy worksheet</button><button id="pTxt">Download .txt</button></div>
     <div class="pre" id="pPre" style="margin-top:8px">${esc(pdsText())}</div></section>
-    <section class="card"><h2>Details to prepare</h2><ul style="margin:0;padding-left:18px;font-size:13px">${pdsMissing().map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+    <section class="card" data-pane="pds"><h2>Details to prepare</h2><ul style="margin:0;padding-left:18px;font-size:13px">${pdsMissing().map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
 }
 $('#pSide').addEventListener('click',e=>{
   if(e.target.dataset&&e.target.dataset.copy!==undefined){copyText(e.target.dataset.copy,'Copied');return;}

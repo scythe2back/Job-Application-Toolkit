@@ -57,10 +57,12 @@ When importing a `.csv`, the first row needs a **Company** or **Role** column. W
 | `script.js` | Application logic |
 | `jszip.min.js` | [JSZip](https://stuk.github.io/jszip/) 3.10.1, used for Word files |
 | `jspdf.min.js` | [jsPDF](https://github.com/parallax/jsPDF) 2.5.1, used for PDF export |
+| `sora.woff2` | [Sora](https://github.com/sora-xor/sora-font) heading font, under the license in `sora-LICENSE.txt` |
+| `og-image.png` | Preview image for shared links |
 
 ## Notes
 
 - The sample details are fictional.
 - The ATS checklist is guidance and does not guarantee how an employer's system reads a resume.
 - The PDS worksheet does not replace the official CS Form 212. Check the job posting for the current form.
-- JSZip and jsPDF are third-party libraries under their own licenses.
+- JSZip, jsPDF and the Sora font are third-party work under their own licenses.

@@ -40,18 +40,20 @@
 <main id="paneGuide" class="wide" hidden>
   <div class="guide">
     <div class="hero">
-      <svg viewBox="0 0 32 32" width="48" height="48" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--acc)"/><path d="M10 7h8l5 5v13H10z" fill="var(--on-acc)" opacity=".95"/><path d="M18 7v5h5" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 19l2.6 2.6L20.5 16" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h2>Job Application Toolkit</h2>
-      <p>Make an ATS-friendly resume or CV, a cover letter and application emails, then track your applications and practice for interviews. Everything runs in your browser.</p>
-      <button class="pri big" data-go="resume">Start building</button>
+      <div class="hero-text">
+        <h2>Job Application <span>Toolkit</span></h2>
+        <p>Make an ATS-friendly resume or CV, a cover letter and application emails, then track your applications and practice for interviews. Everything runs in your browser.</p>
+        <div class="hero-actions"><button class="pri big" data-go="resume">Start building</button><button class="big" data-go="tracker">Open tracker</button></div>
+      </div>
+      <svg class="art" viewBox="0 0 400 330" aria-hidden="true" focusable="false"><circle class="a-blob" cx="208" cy="165" r="150"/><rect class="a-back" x="112" y="44" width="190" height="250" rx="12" transform="rotate(7 207 169)"/><g transform="rotate(-4 190 165)"><rect class="a-sheet" x="92" y="30" width="196" height="262" rx="12"/><rect class="a-name" x="138" y="52" width="104" height="10" rx="5"/><rect class="a-line" x="124" y="71" width="132" height="4" rx="2"/><rect class="a-head" x="112" y="95" width="62" height="7" rx="3.5"/><path class="a-rule" d="M112 109h156"/><rect class="a-line" x="112" y="119" width="150" height="5" rx="2.5"/><rect class="a-line" x="112" y="132" width="132" height="5" rx="2.5"/><rect class="a-line" x="112" y="145" width="143" height="5" rx="2.5"/><rect class="a-head" x="112" y="167" width="80" height="7" rx="3.5"/><path class="a-rule" d="M112 181h156"/><rect class="a-line" x="112" y="191" width="146" height="5" rx="2.5"/><rect class="a-line" x="112" y="204" width="154" height="5" rx="2.5"/><rect class="a-line" x="112" y="217" width="118" height="5" rx="2.5"/><rect class="a-head" x="112" y="239" width="46" height="7" rx="3.5"/><path class="a-rule" d="M112 253h156"/><rect class="a-line" x="112" y="263" width="138" height="5" rx="2.5"/><rect class="a-line" x="112" y="276" width="96" height="5" rx="2.5"/></g><g class="a-chip c-applied" transform="translate(18 78)"><rect class="a-chipbg" width="112" height="36" rx="18"/><circle class="a-dot" cx="19" cy="18" r="6"/><text x="33" y="23">Applied</text></g><g class="a-chip c-interview" transform="translate(266 134)"><rect class="a-chipbg" width="122" height="36" rx="18"/><circle class="a-dot" cx="19" cy="18" r="6"/><text x="33" y="23">Interview</text></g><g class="a-chip c-offer" transform="translate(40 236)"><rect class="a-chipbg" width="96" height="36" rx="18"/><circle class="a-dot" cx="19" cy="18" r="6"/><text x="33" y="23">Offer</text></g><g transform="translate(292 262)"><circle class="a-badge" r="27"/><path class="a-tick" d="M-12 0l8 8 16-17"/></g></svg>
     </div>
     <ol class="tiles">
-      <li><button data-go="resume"><b>Resume</b><span>Pick a style, fill in sections, export Word or PDF.</span></button></li>
-      <li><button data-go="cover"><b>Cover letter</b><span>Written from your resume and one job target.</span></button></li>
-      <li><button data-go="email"><b>Email</b><span>Apply, follow up, negotiate, resign and more.</span></button></li>
-      <li><button data-go="tracker"><b>Tracker</b><span>Track stages, interviews, follow-ups and offers.</span></button></li>
-      <li><button data-go="interview"><b>Interview</b><span>Questions, STAR answer builder, practice timer.</span></button></li>
-      <li><button data-go="ph"><b>PH tools</b><span>Declaration wording and a CS Form 212 worksheet.</span></button></li>
+      <li><button data-go="resume"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></i><b>Resume</b><span>Pick a style, fill in sections, export Word or PDF.</span></button></li>
+      <li><button data-go="cover"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3M12 20h8"/></svg></i><b>Cover letter</b><span>Written from your resume and one job target.</span></button></li>
+      <li><button data-go="email"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg></i><b>Email</b><span>Apply, follow up, negotiate, resign and more.</span></button></li>
+      <li><button data-go="tracker"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></i><b>Tracker</b><span>Track stages, interviews, follow-ups and offers.</span></button></li>
+      <li><button data-go="interview"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M18 9h2v8h-1v3l-4-3h-4"/></svg></i><b>Interview</b><span>Questions, STAR answer builder, practice timer.</span></button></li>
+      <li><button data-go="ph"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><b>PH tools</b><span>Declaration wording and a CS Form 212 worksheet.</span></button></li>
     </ol>
     <section class="card gcard"><h2>Your data and backups</h2>
       <p>Everything is saved only in this browser on this device. Other people cannot see it unless they use the same browser profile. Clearing browser data erases it.</p>
@@ -66,14 +68,86 @@
   </div>
 </main>
 <main id="paneResume" data-view="edit" hidden>
-  <div class="mtoggle" role="group" aria-label="View"><button data-view="edit" aria-pressed="true">Edit</button><button data-view="preview" aria-pressed="false">Preview</button></div>
-  <div id="form"></div>
-  <div class="side">
-    <div class="bar"><span class="chip" id="chipR">&nbsp;</span><span class="sp"></span>
+  <header class="phead">
+    <div><h2>Resume</h2><p>Fill in one section at a time. The preview updates as you type.</p></div>
+    <div class="pacts"><span class="chip" id="chipR">&nbsp;</span><button id="bChecks" aria-haspopup="dialog">ATS checklist</button>
       <div class="menu"><button class="pri" data-menu aria-haspopup="true" aria-expanded="false">Export &#9662;</button><div class="pop" role="menu" hidden><button id="bDocx" role="menuitem">Word (.docx)</button><button id="bPdf" role="menuitem">PDF (.pdf)</button><button id="bTxt" role="menuitem">Plain text (.txt)</button><hr><button id="bCopy" role="menuitem">Copy text</button></div></div>
       <div class="menu"><button data-menu aria-haspopup="true" aria-expanded="false" aria-label="More actions">&#8943;</button><div class="pop" role="menu" hidden><button id="bSample" role="menuitem">Load sample</button><button id="bClear" role="menuitem">Clear all</button></div></div>
     </div>
-    <div class="card checks" id="checkCard"><h2>ATS checklist</h2><div id="checks"></div>
+  </header>
+  <div class="mtoggle" role="group" aria-label="View"><button data-view="edit" aria-pressed="true">Edit</button><button data-view="preview" aria-pressed="false">Preview</button></div>
+  <nav id="rNav" aria-label="Resume sections"></nav>
+  <div id="form"></div>
+  <div class="side">
+    <div class="stage" id="stage"><div class="scaler" id="scaler"><div class="paper" id="paper"><div id="resumeDoc"></div><div class="pgline" id="pgline">bottom margin &mdash; page 1 ends</div></div></div></div>
+  </div>
+</main>
+<main id="paneCover" class="doc" data-view="edit" hidden>
+  <header class="phead">
+    <div><h2>Cover letter</h2><p>Written from your resume and one job target.</p></div>
+    <div class="pacts">
+      <span class="chip" id="chipC">&nbsp;</span>
+      <button id="bCChecks" aria-haspopup="dialog">Checklist</button>
+      <div class="menu"><button class="pri" data-menu aria-haspopup="true" aria-expanded="false">Export &#9662;</button><div class="pop" role="menu" hidden><button id="cDocx" role="menuitem">Word (.docx)</button><button id="cPdf" role="menuitem">PDF (.pdf)</button><button id="cTxt" role="menuitem">Plain text (.txt)</button><hr><button id="cCopy" role="menuitem">Copy text</button></div></div>
+      <div class="menu"><button data-menu aria-haspopup="true" aria-expanded="false" aria-label="More actions">&#8943;</button><div class="pop" role="menu" hidden><button id="cSample" role="menuitem">Load sample</button><button id="cClear" role="menuitem">Clear</button></div></div>
+    </div>
+  </header>
+  <div class="mtoggle" role="group" aria-label="View"><button data-view="edit" aria-pressed="true">Edit</button><button data-view="preview" aria-pressed="false">Preview</button></div>
+  <div id="cForm"></div>
+  <div class="side">
+    <div class="stage" id="cStage"><div class="scaler" id="cScaler"><div class="paper" id="cPaper"><div id="cBody"></div><div class="pgline" id="cPg">bottom margin &mdash; page 1 ends</div></div></div></div>
+  </div>
+</main>
+<main id="paneEmail" class="doc" data-view="edit" hidden>
+  <header class="phead">
+    <div><h2>Email</h2><p>Choose a type, fill in the details, then copy it into your mail app.</p></div>
+    <div class="pacts">
+      <button id="bEChecks" aria-haspopup="dialog">Checklist</button>
+      <button id="eCopyAll" class="pri">Copy email</button>
+      <div class="menu"><button data-menu aria-haspopup="true" aria-expanded="false" aria-label="More actions">&#8943;</button><div class="pop" role="menu" hidden><button id="eCopySub" role="menuitem">Copy subject</button><button id="eCopyBody" role="menuitem">Copy body</button><button id="eTxt" role="menuitem">Download .txt</button><hr><button id="eSample" role="menuitem">Load sample</button><button id="eClear" role="menuitem">Clear</button></div></div>
+    </div>
+  </header>
+  <div class="mtoggle" role="group" aria-label="View"><button data-view="edit" aria-pressed="true">Edit</button><button data-view="preview" aria-pressed="false">Preview</button></div>
+  <div id="eForm"></div>
+  <div class="side">
+    <div class="card"><h2>Your email</h2><div id="eOut"></div></div>
+  </div>
+</main>
+<main id="paneTracker" class="wide" hidden>
+  <header class="phead">
+    <div><h2>Tracker</h2><p>Follow each application from wishlist to offer.</p></div>
+    <div class="pacts">
+      <input type="search" id="tSearch" placeholder="Search applications" aria-label="Search applications" autocomplete="off">
+      <button id="tAdd" class="pri">+ Add application</button>
+      <div class="menu" id="tInsights"><button data-menu id="tInsightsBtn" aria-haspopup="true" aria-expanded="false">Insights &#9662;</button><div class="pop" role="menu" hidden><button id="tStatsBtn" role="menuitem">Stats by job source</button><button id="tOffersBtn" role="menuitem">Compare offers</button></div></div>
+      <div class="menu"><button data-menu aria-haspopup="true" aria-expanded="false" aria-label="More actions">More &#9662;</button><div class="pop" role="menu" hidden><button id="tFromJob" role="menuitem">Add current job target</button><button id="tSort" role="menuitem">Sort by follow-up date</button><button id="tIcs" role="menuitem">Add to calendar (.ics)</button><button id="tCsv" role="menuitem">Download .csv</button><button id="tImport" role="menuitem">Import .csv</button><hr><button id="tSample" role="menuitem">Load sample</button><button id="tClear" role="menuitem">Clear all</button></div></div>
+    </div>
+  </header>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="card"><h2>Overview</h2><div id="tSummary"></div></div>
+    <div class="card" id="tCard"><div id="tTable"></div></div>
+  </div>
+</main>
+<main id="paneInterview" class="page" data-sub="practice" hidden>
+  <header class="phead">
+    <div><h2>Interview</h2><p>Practice out loud, review common questions and build answers from your resume.</p></div>
+  </header>
+  <div id="iForm"></div>
+  <div class="subtabs" role="group" aria-label="Section"><button type="button" data-sub="practice" aria-pressed="true">Practice</button><button type="button" data-sub="questions" aria-pressed="false">Questions</button><button type="button" data-sub="star" aria-pressed="false">STAR answers</button></div>
+  <div class="side" id="iSide"></div>
+</main>
+<main id="panePh" class="page" data-sub="wording" hidden>
+  <header class="phead">
+    <div><h2>PH tools</h2><p>Declaration wording and a worksheet for the Personal Data Sheet.</p></div>
+  </header>
+  <div class="subtabs" role="group" aria-label="Section"><button type="button" data-sub="wording" aria-pressed="true">Declaration and wording</button><button type="button" data-sub="pds" aria-pressed="false">PDS worksheet</button></div>
+  <div id="pForm"></div>
+  <div class="side" id="pSide"></div>
+</main>
+<div class="overlay" id="tStatsDlg" role="dialog" aria-modal="true" aria-labelledby="tStatsDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="tStatsDlgT">Stats by job source</h2><button data-close>Close</button></div><div id="tStats"></div></div></div>
+<div class="overlay" id="tOffersDlg" role="dialog" aria-modal="true" aria-labelledby="tOffersDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="tOffersDlgT">Compare offers</h2><button data-close>Close</button></div><div id="tOffers"></div></div></div>
+<div class="overlay" id="rChecksDlg" role="dialog" aria-modal="true" aria-labelledby="rChecksDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="rChecksDlgT">ATS checklist</h2><button data-close>Close</button></div>
+    <div class="checks" id="checkCard"><div id="checks"></div>
       <details>
         <summary>Why this layout is ATS-safe</summary>
         <ul>
@@ -94,53 +168,9 @@
         </ul>
       </details>
     </div>
-    <div class="stage" id="stage"><div class="scaler" id="scaler"><div class="paper" id="paper"><div id="resume"></div><div class="pgline" id="pgline">bottom margin &mdash; page 1 ends</div></div></div></div>
-  </div>
-</main>
-<main id="paneCover" data-view="edit" hidden>
-  <div class="mtoggle" role="group" aria-label="View"><button data-view="edit" aria-pressed="true">Edit</button><button data-view="preview" aria-pressed="false">Preview</button></div>
-  <div id="cForm"></div>
-  <div class="side">
-    <div class="bar"><span class="chip" id="chipC">&nbsp;</span><span class="sp"></span>
-      <div class="menu"><button class="pri" data-menu aria-haspopup="true" aria-expanded="false">Export &#9662;</button><div class="pop" role="menu" hidden><button id="cDocx" role="menuitem">Word (.docx)</button><button id="cPdf" role="menuitem">PDF (.pdf)</button><button id="cTxt" role="menuitem">Plain text (.txt)</button><hr><button id="cCopy" role="menuitem">Copy text</button></div></div>
-      <div class="menu"><button data-menu aria-haspopup="true" aria-expanded="false" aria-label="More actions">&#8943;</button><div class="pop" role="menu" hidden><button id="cSample" role="menuitem">Load sample</button><button id="cClear" role="menuitem">Clear</button></div></div>
-    </div>
-    <div class="card checks"><h2>Cover letter checklist</h2><div id="cChecks"></div></div>
-    <div class="stage" id="cStage"><div class="scaler" id="cScaler"><div class="paper" id="cPaper"><div id="cBody"></div><div class="pgline" id="cPg">bottom margin &mdash; page 1 ends</div></div></div></div>
-  </div>
-</main>
-<main id="paneEmail" data-view="edit" hidden>
-  <div class="mtoggle" role="group" aria-label="View"><button data-view="edit" aria-pressed="true">Edit</button><button data-view="preview" aria-pressed="false">Preview</button></div>
-  <div id="eForm"></div>
-  <div class="side">
-    <div class="bar"><span class="sp"></span>
-      <button id="eCopyAll" class="pri">Copy email</button>
-      <div class="menu"><button data-menu aria-haspopup="true" aria-expanded="false" aria-label="More actions">&#8943;</button><div class="pop" role="menu" hidden><button id="eCopySub" role="menuitem">Copy subject</button><button id="eCopyBody" role="menuitem">Copy body</button><button id="eTxt" role="menuitem">Download .txt</button><hr><button id="eSample" role="menuitem">Load sample</button><button id="eClear" role="menuitem">Clear</button></div></div>
-    </div>
-    <div class="card"><h2>Your email</h2><div id="eOut"></div></div>
-    <div class="card checks"><h2>Email checklist</h2><div id="eChecks"></div></div>
-  </div>
-</main>
-<main id="paneTracker" class="wide" hidden>
-  <div style="display:flex;flex-direction:column;gap:12px">
-    <div class="bar"><button id="tAdd" class="pri">+ Add application</button><input type="search" id="tSearch" placeholder="Search applications" aria-label="Search applications" autocomplete="off"><span class="sp"></span>
-      <div class="menu" id="tInsights"><button data-menu id="tInsightsBtn" aria-haspopup="true" aria-expanded="false">Insights &#9662;</button><div class="pop" role="menu" hidden><button id="tStatsBtn" role="menuitem">Stats by job source</button><button id="tOffersBtn" role="menuitem">Compare offers</button></div></div>
-      <div class="menu"><button data-menu aria-haspopup="true" aria-expanded="false" aria-label="More actions">More &#9662;</button><div class="pop" role="menu" hidden><button id="tFromJob" role="menuitem">Add current job target</button><button id="tSort" role="menuitem">Sort by follow-up date</button><button id="tIcs" role="menuitem">Add to calendar (.ics)</button><button id="tCsv" role="menuitem">Download .csv</button><button id="tImport" role="menuitem">Import .csv</button><hr><button id="tSample" role="menuitem">Load sample</button><button id="tClear" role="menuitem">Clear all</button></div></div>
-    </div>
-    <div class="card"><h2>Overview</h2><div id="tSummary"></div></div>
-    <div class="card" id="tCard"><div id="tTable"></div></div>
-  </div>
-</main>
-<main id="paneInterview" hidden>
-  <div id="iForm"></div>
-  <div class="side" id="iSide"></div>
-</main>
-<main id="panePh" hidden>
-  <div id="pForm"></div>
-  <div class="side" id="pSide"></div>
-</main>
-<div class="overlay" id="tStatsDlg" role="dialog" aria-modal="true" aria-labelledby="tStatsDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="tStatsDlgT">Stats by job source</h2><button data-close>Close</button></div><div id="tStats"></div></div></div>
-<div class="overlay" id="tOffersDlg" role="dialog" aria-modal="true" aria-labelledby="tOffersDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="tOffersDlgT">Compare offers</h2><button data-close>Close</button></div><div id="tOffers"></div></div></div>
+</div></div>
+<div class="overlay" id="cChecksDlg" role="dialog" aria-modal="true" aria-labelledby="cChecksDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="cChecksDlgT">Cover letter checklist</h2><button data-close>Close</button></div><div class="checks"><div id="cChecks"></div></div></div></div>
+<div class="overlay" id="eChecksDlg" role="dialog" aria-modal="true" aria-labelledby="eChecksDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="eChecksDlgT">Email checklist</h2><button data-close>Close</button></div><div class="checks"><div id="eChecks"></div></div></div></div>
 <input type="file" id="fImport" accept=".docx,.pdf,.txt" hidden>
 <input type="file" id="fCsv" accept=".csv,text/csv" hidden>
 <input type="file" id="fRestore" accept=".json,application/json" hidden>
