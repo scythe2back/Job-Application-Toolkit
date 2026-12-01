@@ -128,29 +128,27 @@ a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font
 @media(max-width:560px){.grid{grid-template-columns:1fr}input,textarea,select{font-size:16px}}
 /* Tracker status filters. --neon is the bright color; --ink-on is the darker text that stays readable on white. */
 .chips button.badge{--neon:#f5f5f5;--ink-on:#333333;--chip-text:var(--ink-on);--chip-line:var(--neon);min-height:28px;padding:0 10px;font-family:inherit;color:var(--chip-text);border:1px solid var(--chip-line);background:color-mix(in srgb,var(--neon) 14%,transparent)}
-.tt select[data-status]{--neon:#a8b8c8;--ink-on:#40525f;--chip-text:var(--ink-on);color:var(--chip-text);border-color:var(--neon);background-color:color-mix(in srgb,var(--neon) 9%,var(--card));font-weight:600}
-.tt select[data-status] option{color:var(--ink);background:var(--card);font-weight:400}
+.t-edit select[data-status]{--neon:#a8b8c8;--ink-on:#40525f;--chip-text:var(--ink-on);color:var(--chip-text);border-color:var(--neon);background-color:color-mix(in srgb,var(--neon) 9%,var(--card));font-weight:600}
+.t-edit select[data-status] option{color:var(--ink);background:var(--card);font-weight:400}
 .chips [data-tf="all"]{--chip-line:#9a9a9a}
-.tt select[data-status="Wishlist"],.chips button.badge[data-tf="Wishlist"]{--neon:#b388ff;--ink-on:#5b2db8}
-.tt select[data-status="Applied"],.chips button.badge[data-tf="Applied"]{--neon:#3da9ff;--ink-on:#0a529b}
-.tt select[data-status="Assessment"],.chips button.badge[data-tf="Assessment"]{--neon:#00e5ff;--ink-on:#00606e}
-.tt select[data-status="Interview"],.chips button.badge[data-tf="Interview"]{--neon:#fff03d;--ink-on:#665700}
-.tt select[data-status="Final interview"],.chips button.badge[data-tf="Final interview"]{--neon:#ff4fd8;--ink-on:#9c1079}
-.tt select[data-status="Offer"],.chips button.badge[data-tf="Offer"]{--neon:#39ff14;--ink-on:#12610a}
-.tt select[data-status="Rejected"],.chips button.badge[data-tf="Rejected"]{--neon:#ff4d6a;--ink-on:#a80026}
-.tt select[data-status="Withdrawn"],.chips button.badge[data-tf="Withdrawn"]{--neon:#a8b8c8;--ink-on:#40525f}
+.t-edit select[data-status="Wishlist"],.stag[data-status="Wishlist"],.chips button.badge[data-tf="Wishlist"]{--neon:#b388ff;--ink-on:#5b2db8}
+.t-edit select[data-status="Applied"],.stag[data-status="Applied"],.chips button.badge[data-tf="Applied"]{--neon:#3da9ff;--ink-on:#0a529b}
+.t-edit select[data-status="Assessment"],.stag[data-status="Assessment"],.chips button.badge[data-tf="Assessment"]{--neon:#00e5ff;--ink-on:#00606e}
+.t-edit select[data-status="Interview"],.stag[data-status="Interview"],.chips button.badge[data-tf="Interview"]{--neon:#fff03d;--ink-on:#665700}
+.t-edit select[data-status="Final interview"],.stag[data-status="Final interview"],.chips button.badge[data-tf="Final interview"]{--neon:#ff4fd8;--ink-on:#9c1079}
+.t-edit select[data-status="Offer"],.stag[data-status="Offer"],.chips button.badge[data-tf="Offer"]{--neon:#39ff14;--ink-on:#12610a}
+.t-edit select[data-status="Rejected"],.stag[data-status="Rejected"],.chips button.badge[data-tf="Rejected"]{--neon:#ff4d6a;--ink-on:#a80026}
+.t-edit select[data-status="Withdrawn"],.stag[data-status="Withdrawn"],.chips button.badge[data-tf="Withdrawn"]{--neon:#a8b8c8;--ink-on:#40525f}
 .chips button.badge[data-tf="due"]{--neon:#ff9100;--ink-on:#824100}
 .chips button.badge.zero{border-color:color-mix(in srgb,var(--chip-line) 45%,transparent);background:color-mix(in srgb,var(--neon) 7%,transparent)}
 .chips button.badge:hover{border-color:var(--chip-line);background:color-mix(in srgb,var(--neon) 28%,transparent)}
 .chips button.badge[aria-pressed="true"]{background:var(--neon);color:#111;border-color:var(--chip-text);box-shadow:0 0 0 1px var(--chip-text),0 0 8px var(--neon)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips button.badge,:root:not([data-theme="light"]) .tt select[data-status]{--chip-text:var(--neon);--chip-line:var(--neon)}}
-:root[data-theme="dark"] .chips button.badge,:root[data-theme="dark"] .tt select[data-status]{--chip-text:var(--neon);--chip-line:var(--neon)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips button.badge,:root:not([data-theme="light"]) .t-edit select[data-status],:root:not([data-theme="light"]) .stag{--chip-text:var(--neon);--chip-line:var(--neon)}}
+:root[data-theme="dark"] .chips button.badge,:root[data-theme="dark"] .t-edit select[data-status],:root[data-theme="dark"] .stag{--chip-text:var(--neon);--chip-line:var(--neon)}
 /* ===== Tracker layout. Spacing: 8px inside groups, 12px between groups, 16px card padding. ===== */
 #paneTracker .card{padding:16px}
+#tTable>.hint:only-child{margin:0}
 #tSearch{width:260px;max-width:100%}
-.upcoming{margin-bottom:12px;font-size:13px}
-.upcoming ul{list-style:none;margin:4px 0 0;padding:0}
-#tSummary>.hint{margin:12px 0 0}
 #tStats>.hint:not(:only-child){margin-top:12px!important}
 .stats-wrap{overflow-x:auto}
 .stats{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
@@ -160,85 +158,13 @@ a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font
 .stats thead th{font-size:11px;color:var(--mute)}
 .stats tfoot th,.stats tfoot td{font-weight:700;border-bottom:0}
 .stats small{color:var(--mute);white-space:nowrap}
-/* Applications: fields share one set of columns, and the buttons get their own line underneath. */
-#tTable>.hint:only-child{margin:0}
-.tt,.tt thead,.tt tbody{display:block;width:100%;font-size:13px}
-.tt tr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 148px 200px 148px minmax(256px,1.4fr);gap:8px;align-items:start}
-.tt th{padding:0 0 8px;text-align:left;font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}
-.tt th:last-child{display:none}
-.tt thead tr{padding:0 8px;border-bottom:1px solid var(--line)}
-.tt td{display:block;min-width:0;padding:0}
-.tt input,.tt select{height:34px;min-height:34px;padding:4px 8px;font-size:13px}
-.tt input[type="datetime-local"]{display:block;margin-top:8px}
-.tt tbody tr{padding:12px 8px;border-bottom:1px solid var(--line)}
-.tt tbody tr:last-child{border-bottom:0}
-.tt tbody tr.due{background:var(--due)}
-.tt td.c-actions{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
-/* The buttons sit under Notes and share its width. Details takes only the space the others leave. */
-.t-actions{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;gap:8px}
-.t-btns{grid-column:6;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) max-content 34px;gap:8px}
-.t-actions button{white-space:nowrap;height:34px;padding:0 8px;font-size:13px}
-.t-actions [data-ta="del"]{padding:0}
-.t-due{grid-column:1/5;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tt tbody tr:has(+tr.t-det){border-bottom:0}
-.tt tbody tr.t-det{display:block;padding:16px;background:var(--sunk)}
-.t-det .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.t-det .grid>.full{grid-column:1/-1}
-.t-det textarea{height:auto}
-.t-link:empty{display:none}
-@media(max-width:1100px){
-  .tt tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 132px 192px 132px minmax(256px,1fr)}
-}
-@media(max-width:980px){
-  #paneTracker .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-}
-/* The interview time sits on the same line as the buttons, so every row is the same height.
-   The "Follow up now" message and the buttons leave the Status column free for it. */
-@media(min-width:1041px){
-  .tt tbody tr:has([data-t="interview"])>td:nth-child(1){grid-column:1;grid-row:1}
-  .tt tbody tr:has([data-t="interview"])>td:nth-child(2){grid-column:2;grid-row:1}
-  .tt tbody tr:has([data-t="interview"])>td:nth-child(3){grid-column:3;grid-row:1}
-  .tt tbody tr:has([data-t="interview"])>td:nth-child(5){grid-column:5;grid-row:1}
-  .tt tbody tr:has([data-t="interview"])>td:nth-child(6){grid-column:6;grid-row:1}
-  .tt tbody tr:has([data-t="interview"])>.c-status{grid-column:4;grid-row:1/span 2}
-  .tt tbody tr:has([data-t="interview"])>.c-actions{grid-column:1/-1;grid-row:2;pointer-events:none}
-  .tt tbody tr:has([data-t="interview"])>.c-actions :is(.t-due,.t-btns){pointer-events:auto}
-  .t-due{grid-column:1/4}
-}
-/* Narrow screens: each application becomes a card, so nothing scrolls sideways. */
-@media(max-width:1040px){
-  #tCard:has(.tt){padding:0;border:0;background:none;box-shadow:none}
-  .tt thead{display:none}
-  .tt tbody tr:not(.t-det){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:16px;border:1px solid var(--line);border-radius:10px;margin-top:12px;background:var(--card)}
-  .tt tbody tr:first-child:not(.t-det){margin-top:0}
-  .tt tbody tr.due:not(.t-det){background:var(--due)}
-  .tt td[data-label]::before{content:attr(data-label);display:block;margin-bottom:4px;font-size:11px;font-weight:600;color:var(--mute)}
-  .tt td.c-wide{grid-column:1/-1}
-  /* Status comes before the two dates, so the dates sit side by side. */
-  .tt td.c-applied,.tt td.c-follow{order:1}
-  .tt td.c-wide:nth-child(n+6){order:2}
-  .tt input,.tt select{height:40px;min-height:40px;font-size:16px}
-  .t-actions button{height:40px;min-height:40px}
-  .tt td.c-actions{display:block}
-  .t-actions{display:flex;flex-direction:column;align-items:stretch}
-  .t-btns{grid-template-columns:104px max-content 40px;justify-content:end}
-  .t-due:empty{display:none}
-  .t-det .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .tt tbody tr.t-det{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
-  .tt tbody tr:has(+tr.t-det):not(.t-det){border-radius:10px 10px 0 0;border-bottom:1px solid var(--line)}
-}
 @media(max-width:560px){
   #tSearch{order:3;flex-basis:100%}
-  #paneTracker .chips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .t-det .grid{grid-template-columns:minmax(0,1fr)}
   .stats{table-layout:auto;font-size:12px}
   .stats th,.stats td{padding:5px 3px}
   .stats th:first-child{width:auto}
   .stats thead th{font-size:10px}
   .stats small{display:block}
-}
-@media(max-width:359px){
-  .tt td.c-applied,.tt td.c-follow{grid-column:1/-1}
 }
 /* Compare offers, details panel additions and guide cards */
 #tOffers>.hint{margin:0}
@@ -248,8 +174,6 @@ a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font
 .offers th,.offers td{line-height:20px;padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
 .offers tr>:first-child{width:112px;padding-left:0;font-size:11px;color:var(--mute)}
 .offers td.none{color:var(--mute)}
-.t-det .grid>.wide2{grid-column:span 2}
-@media(max-width:1040px){.t-det .grid>.wide2{grid-column:1/-1}}
 .gcard h2{font-size:14px}
 .gcard p{margin:0 0 12px;font-size:13px}
 .gcard .toolbar{margin:0}
@@ -410,3 +334,36 @@ main.page .qcard>.cat{margin-bottom:8px}
   #tInsights .pop{left:0;right:auto}
 }
 .qgroup .qcard .q{color:var(--ink);font-weight:600}
+/* ===== Tracker: a table with one line per application, edited in a pop-up ===== */
+#tSummary:empty{display:none}
+#tSummary .chips{display:flex;flex-wrap:wrap;gap:8px}
+#tCard:has(.sheet){padding:0;overflow:hidden}
+.arow{display:grid;grid-template-columns:minmax(0,2fr) 140px 110px minmax(0,1fr);gap:16px;align-items:center;min-height:64px;padding:10px 20px;border-bottom:1px solid var(--line);font-size:13px}
+.arow:last-child{border-bottom:0}
+.arow.th{min-height:40px;background:var(--sunk);font-size:12px;font-weight:600;color:var(--mute)}
+.arow:not(.th){cursor:pointer}
+.arow:not(.th):hover{background:var(--hover)}
+.arow.due{background:var(--due)}
+.arow.due:hover{filter:brightness(.97)}
+.a-name{min-width:0}
+.a-co{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.a-ro,.arow .ad,.arow .nx{color:var(--mute);overflow-wrap:anywhere}
+.arow .nx.due{color:var(--warn);font-weight:600}
+.stag{--neon:#a8b8c8;--ink-on:#40525f;--chip-text:var(--ink-on);justify-self:start;font-size:12px;font-weight:600;line-height:1.5;color:var(--chip-text);border:1px solid color-mix(in srgb,var(--neon) 70%,transparent);background:color-mix(in srgb,var(--neon) 12%,transparent);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.dlg.edit{max-width:720px}
+.dlg.edit .dlg-head{position:sticky;top:-16px;z-index:1;margin:-16px -16px 0;padding:16px;background:var(--card);border-bottom:1px solid var(--line)}
+.t-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.t-grid>*{grid-column:span 3}
+.t-grid>.s2{grid-column:span 2}
+.t-grid>.full{grid-column:1/-1}
+.t-grid h3{margin:8px 0 0;padding-top:16px;border-top:1px solid var(--line);font-family:"Sora",system-ui,sans-serif;font-size:14px}
+.t-grid textarea{height:auto}
+.t-link:empty{display:none}
+.t-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.t-foot .del{margin-left:auto;color:var(--bad)}
+@media(max-width:600px){
+  .arow{grid-template-columns:minmax(0,1fr) 116px;gap:4px 12px;padding:12px 16px}
+  .arow.th,.arow .ad{display:none}
+  .arow .nx{grid-column:1/-1}
+  .t-grid>*,.t-grid>.s2{grid-column:1/-1}
+}

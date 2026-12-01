@@ -25,9 +25,10 @@ The **Guide** button gives an overview and holds backup and restore.
 
 ### Tracker
 
+- Click an application to edit it. The list shows one line for each application, with its status and next step.
 - Search, and filter by stage using the colored counts.
 - Track interview dates and follow-ups. Due follow-ups are highlighted.
-- Save the job link, posting, salary, benefits, location, contact and resume version under **Details**.
+- Save the job link, posting, salary, benefits, location, contact and resume version in the editor.
 - Use **Insights** to see stats by job source and compare offers.
 - Use **More** to export a calendar file (`.ics`), or download and import `.csv` files.
 

@@ -115,7 +115,7 @@
 </main>
 <main id="paneTracker" class="wide" hidden>
   <header class="phead">
-    <div><h2>Tracker</h2><p>Follow each application from wishlist to offer.</p></div>
+    <div><h2>Tracker</h2><p>Follow each application from wishlist to offer. Click a row to edit it.</p></div>
     <div class="pacts">
       <input type="search" id="tSearch" placeholder="Search applications" aria-label="Search applications" autocomplete="off">
       <button id="tAdd" class="pri">+ Add application</button>
@@ -124,7 +124,7 @@
     </div>
   </header>
   <div style="display:flex;flex-direction:column;gap:12px">
-    <div class="card"><h2>Overview</h2><div id="tSummary"></div></div>
+    <div id="tSummary"></div>
     <div class="card" id="tCard"><div id="tTable"></div></div>
   </div>
 </main>
@@ -144,6 +144,7 @@
   <div id="pForm"></div>
   <div class="side" id="pSide"></div>
 </main>
+<div class="overlay" id="tEditDlg" role="dialog" aria-modal="true" aria-labelledby="tEditT" hidden><div class="dlg report edit"><div class="dlg-head"><h2 id="tEditT">Edit application</h2><button data-close class="pri">Done</button></div><div id="tEdit" class="t-edit"></div></div></div>
 <div class="overlay" id="tStatsDlg" role="dialog" aria-modal="true" aria-labelledby="tStatsDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="tStatsDlgT">Stats by job source</h2><button data-close>Close</button></div><div id="tStats"></div></div></div>
 <div class="overlay" id="tOffersDlg" role="dialog" aria-modal="true" aria-labelledby="tOffersDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="tOffersDlgT">Compare offers</h2><button data-close>Close</button></div><div id="tOffers"></div></div></div>
 <div class="overlay" id="rChecksDlg" role="dialog" aria-modal="true" aria-labelledby="rChecksDlgT" hidden><div class="dlg report"><div class="dlg-head"><h2 id="rChecksDlgT">ATS checklist</h2><button data-close>Close</button></div>

@@ -1012,8 +1012,6 @@ if(!Array.isArray(T))T=[];
 const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(T));}catch(e){}};
 const OPEN_STAT=['Applied','Assessment','Interview','Final interview'];
 const isDue=r=>OPEN_STAT.indexOf(r.status)>=0&&!!r.follow&&r.follow<=todayISO();
-/* Details panel: extra fields shown under a row, so the table stays narrow. */
-const tOpen=new Set();
 const SETUPS=['','On-site','Hybrid','Remote'];
 /* Only web addresses become clickable. "example.com/job" is treated as https. */
 const jobHref=v=>{v=String(v||'').trim();if(/^https?:\/\/\S+$/i.test(v))return v;return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)?'https://'+v:'';};
@@ -1026,19 +1024,29 @@ function resumeOptions(r){
   const opt=(val,label,on)=>`<option value="${esc(val)}"${on?' selected':''}>${esc(label)}</option>`;
   return opt('','Not recorded',!r.resumeId&&!gone)+(gone?opt(r.resumeId||'gone',r.resumeName+' (not in your versions)',true):'')+V.list.map(v=>opt(v.id,v.name,v.id===r.resumeId)).join('');
 }
-function detailsHtml(r){
-  const inp=(label,key,full)=>`<label class="f ${full?'full':''}"><span>${label}</span><input data-t="${key}" value="${esc(r[key])}" autocomplete="off"></label>`;
-  return `<tr class="t-det" id="det-${r.id}" data-id="${r.id}"><td colspan="7"><div class="grid">
-    ${inp('Job link','jobUrl',1)}<div class="full t-link">${linkHtml(r)}</div>
+/* Editing happens in a pop-up, so the list stays a clean table. */
+let tEditId=null;
+const tEditing=()=>T.find(x=>x.id===tEditId)||null;
+function editHtml(r){
+  const inp=(label,key,cls,type)=>`<label class="f${cls?' '+cls:''}"><span>${label}</span><input${type?' type="'+type+'"':''} data-t="${key}" value="${esc(r[key])}" autocomplete="off"></label>`;
+  return `<div class="t-grid">
+    ${inp('Company','company')}${inp('Role','role')}
+    <label class="f s2"><span>Status</span><select data-t="status" data-status="${esc(r.status)}">${STAT.map(x=>`<option${x===r.status?' selected':''}>${x}</option>`).join('')}</select></label>
+    ${inp('Applied','applied','s2','date')}${inp('Follow up','follow','s2','date')}
+    ${showsInterview(r)?inp('Interview date and time','interview','full','datetime-local'):''}
+    ${inp('Notes','notes','full')}
+    <h3 class="full">Details</h3>
+    ${inp('Job link','jobUrl','full')}<div class="full t-link">${linkHtml(r)}</div>
     ${inp('Where you found the job','source')}${inp('Salary or range','salary')}${inp('Location','location')}
     <label class="f"><span>Work setup</span><select data-t="setup">${SETUPS.map(x=>`<option value="${x}"${x===(r.setup||'')?' selected':''}>${x||'Not set'}</option>`).join('')}</select></label>
     ${inp('Contact person','contact')}${inp('Contact email or phone','contactInfo')}
-    <label class="f wide2"><span>Benefits</span><input data-t="benefits" value="${esc(r.benefits)}" autocomplete="off"></label>
-    <label class="f"><span>Resume version sent</span><select data-t="resumeId">${resumeOptions(r)}</select></label>
+    ${inp('Benefits','benefits','full')}
+    <label class="f full"><span>Resume version sent</span><select data-t="resumeId">${resumeOptions(r)}</select></label>
     ${STAGES.indexOf(r.status)<0?`<label class="f full"><span>Furthest stage reached (used in stats; correct it if needed)</span><select data-t="reached">${STAGES.map((x,i)=>`<option value="${i}"${i===furthest(r)?' selected':''}>${i?x:'Not sent'}</option>`).join('')}</select></label>`:''}
-    <label class="f full"><span>Job posting (paste it here, since postings get taken down)</span><textarea data-t="posting" rows="6">${esc(r.posting)}</textarea></label></div></td></tr>`;
+    <label class="f full"><span>Job posting (paste it here, since postings get taken down)</span><textarea data-t="posting" rows="6">${esc(r.posting)}</textarea></label>
+  </div>
+  <div class="t-foot"><button data-ta="mail">Follow-up email</button>${isDue(r)?'<span class="badge due">Follow up now</span><button data-ta="done" title="Set the next follow-up one week from today">Followed up</button>':''}<button data-ta="del" class="del">Delete</button></div>`;
 }
-const detailsLabel=r=>(tOpen.has(r.id)?'Hide details':'Details')+(!tOpen.has(r.id)&&hasDetails(r)?' •':'');
 /* Search and status filter. Not saved: the full list shows again after a reload. */
 let tFilter='all',tQuery='';
 const matches=r=>(tFilter==='all'||(tFilter==='due'?isDue(r):r.status===tFilter))&&
@@ -1093,59 +1101,69 @@ function renderSummary(){
   keepStages();renderStats();renderOffers();
   const counts={};STAT.forEach(x=>{counts[x]=0;});T.forEach(r=>{counts[r.status]=(counts[r.status]||0)+1;});
   const due=T.filter(isDue).length;
-  const chip=(key,label,cls)=>`<button type="button" class="badge ${cls||''}${label.endsWith(': 0')?' zero':''}" data-tf="${key}" aria-pressed="${tFilter===key}">${label}</button>`;
-  const next=upcoming();
-  const soon=next.length?`<div class="upcoming"><b>Upcoming interviews</b><ul>${next.map(r=>`<li><b>${esc(whenText(r.interview))}</b> &ndash; ${esc(r.company||'[company]')}${r.role?' ('+esc(r.role)+')':''}</li>`).join('')}</ul></div>`:'';
-  $('#tSummary').innerHTML=soon+`<div class="chips" role="group" aria-label="Filter by status">${chip('all','All: '+T.length)}${STAT.map(x=>chip(x,x+': '+counts[x])).join('')}${chip('due','Follow-ups due: '+due,due?'due':'')}</div><p class="hint">Click a count to filter the list. Follow-up dates default to one week after you apply. Rows turn orange when a follow-up is due. This list is saved in this browser only, so download a backup from the Guide now and then.</p>`;
+  /* Only stages that have applications get a button, so the row stays short. */
+  const chip=(key,label,n,cls)=>`<button type="button" class="badge ${cls||''}" data-tf="${key}" aria-pressed="${tFilter===key}">${label} ${n}</button>`;
+  const items=[chip('all','All',T.length)].concat(STAT.filter(x=>counts[x]||tFilter===x).map(x=>chip(x,x,counts[x])),due||tFilter==='due'?[chip('due','Follow-ups due',due,'due')]:[]);
+  $('#tSummary').innerHTML=T.length?`<div class="chips" role="group" aria-label="Filter by status">${items.join('')}</div>`:'';
+}
+const shortDate=iso=>{if(!iso)return'';const d=new Date(iso+'T00:00:00');return d.toLocaleDateString('en-US',d.getFullYear()===new Date().getFullYear()?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});};
+/* The one thing to do next for each application. */
+function nextStep(r){
+  if(['Rejected','Withdrawn'].indexOf(r.status)>=0)return{t:'Closed'};
+  if(isDue(r))return{t:'Follow up now',due:true};
+  if(r.status==='Offer')return{t:r.salary||'Decide on the offer'};
+  if(r.status==='Wishlist')return{t:'Apply when ready'};
+  if(r.interview&&r.interview.slice(0,10)>=todayISO())return{t:'Interview '+new Date(r.interview).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+  if(r.follow)return{t:'Follow up '+shortDate(r.follow)};
+  return{t:'No next step'};
 }
 function renderTracker(){
   renderSummary();
   const list=T.filter(matches);
-  $('#tTable').innerHTML=list.length?`<table class="tt"><thead><tr><th>Company</th><th>Role</th><th>Applied</th><th>Status</th><th>Follow up</th><th>Notes</th><th></th></tr></thead><tbody>${list.map(r=>`<tr class="${isDue(r)?'due':''}" data-id="${r.id}">
-    <td class="c-wide" data-label="Company"><input aria-label="Company" data-t="company" value="${esc(r.company)}"></td><td class="c-wide" data-label="Role"><input aria-label="Role" data-t="role" value="${esc(r.role)}"></td>
-    <td class="c-applied" data-label="Applied"><input type="date" aria-label="Applied" data-t="applied" value="${esc(r.applied)}"></td>
-    <td class="c-wide c-status" data-label="Status"><select aria-label="Status" data-t="status" data-status="${esc(r.status)}">${STAT.map(x=>`<option${x===r.status?' selected':''}>${x}</option>`).join('')}</select>${showsInterview(r)?`<input type="datetime-local" data-t="interview" value="${esc(r.interview)}" aria-label="Interview date and time" title="Interview date and time">`:''}</td>
-    <td class="c-follow" data-label="Follow up"><input type="date" aria-label="Follow up" data-t="follow" value="${esc(r.follow)}"></td><td class="c-wide" data-label="Notes"><input aria-label="Notes" data-t="notes" value="${esc(r.notes)}"></td>
-    <td class="c-wide c-actions"><div class="t-actions"><span class="t-due">${dueHtml(r)}</span><span class="t-btns"><button data-ta="details" aria-expanded="${tOpen.has(r.id)}"${tOpen.has(r.id)?` aria-controls="det-${r.id}"`:''}>${detailsLabel(r)}</button> <button data-ta="mail">Follow-up email</button> <button data-ta="del" title="Delete" aria-label="Delete">&times;</button></span></div></td></tr>${tOpen.has(r.id)?detailsHtml(r):''}`).join('')}</tbody></table>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
+  $('#tTable').innerHTML=list.length?`<div class="sheet"><div class="arow th" aria-hidden="true"><span>Company and role</span><span>Status</span><span class="ad">Applied</span><span>Next step</span></div>${list.map(r=>{const n=nextStep(r);return`<div class="arow${isDue(r)?' due':''}" role="button" tabindex="0" data-id="${r.id}"><div class="a-name"><div class="a-co">${esc(r.company||'[company]')}</div><div class="a-ro">${esc(r.role||'[role]')}</div></div><span class="stag" data-status="${esc(r.status)}">${esc(r.status)}</span><span class="ad">${r.applied?esc(shortDate(r.applied)):'Not yet'}</span><span class="nx${n.due?' due':''}">${esc(n.t)}</span></div>`;}).join('')}</div>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
 }
-$('#tTable').addEventListener('click',e=>{const b=e.target.closest('[data-te]');if(b)$(b.dataset.te==='add'?'#tAdd':'#tSample').click();});
+$('#tTable').addEventListener('click',e=>{
+  const b=e.target.closest('[data-te]');if(b){$(b.dataset.te==='add'?'#tAdd':'#tSample').click();return;}
+  const row=e.target.closest('.arow[data-id]');if(row)openEdit(row.dataset.id,'#tTable [data-id="'+row.dataset.id+'"]');
+});
+$('#tTable').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.arow[data-id]')){e.preventDefault();e.target.click();}});
 $('#tSearch').addEventListener('input',e=>{tQuery=e.target.value.trim().toLowerCase();renderTracker();});
 $('#tSummary').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tFilter=b.dataset.tf;renderTracker();const n=$('#tSummary [data-tf="'+tFilter+'"]');if(n)n.focus();});
-const rowOf=el=>{const tr=el.closest('tr');return tr?T.find(x=>x.id===tr.dataset.id):null;};
-$('#tTable').addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.t;const r=f&&rowOf(e.target);if(!r)return;r[f]=e.target.value;saveT();
-  if(f==='jobUrl')e.target.closest('tr').querySelector('.t-link').innerHTML=linkHtml(r);});
-$('#tTable').addEventListener('change',e=>{
-  const f=e.target.dataset&&e.target.dataset.t;const r=f&&rowOf(e.target);if(!r)return;
+function drawEdit(r,focus){
+  $('#tEdit').innerHTML=editHtml(r);
+  const n=focus&&$('#tEdit [data-t="'+focus+'"]');if(n)n.focus();
+}
+function openEdit(id,back){
+  tEditId=id;const r=tEditing();if(!r)return;
+  drawEdit(r);openDialog('#tEditDlg',back);
+  if(!r.company&&!r.role)$('#tEdit [data-t="company"]').focus();
+}
+$('#tEdit').addEventListener('input',e=>{
+  const f=e.target.dataset&&e.target.dataset.t,r=f&&tEditing();if(!r)return;
+  r[f]=e.target.value;saveT();
+  if(f==='jobUrl')$('#tEdit .t-link').innerHTML=linkHtml(r);
+});
+$('#tEdit').addEventListener('change',e=>{
+  const f=e.target.dataset&&e.target.dataset.t,r=f&&tEditing();if(!r)return;
   r[f]=e.target.value;if(f==='applied'&&e.target.value&&!r.follow)r.follow=addDays(e.target.value,7);
   if(f==='resumeId'){const v=V.list.find(x=>x.id===r.resumeId);if(v)r.resumeName=v.name;else if(!r.resumeId)r.resumeName='';}
   saveT();renderOffers();
-  /* Date fields fire "change" while a date is still being typed, so only update around them to keep the cursor in place. */
-  if(f==='status'){settleStage(r);renderTracker();const n=$('#tTable tr[data-id="'+r.id+'"] [data-t="status"]');if(n)n.focus();}
-  else if(f==='applied'||f==='follow'||f==='interview'||f==='reached'){renderSummary();paintRow(r);}
+  /* Date fields fire "change" while a date is still being typed, so only the dropdown redraws the form. */
+  if(f==='status'){settleStage(r);drawEdit(r,'status');}
+  else if(f==='applied'){const n=$('#tEdit [data-t="follow"]');if(n&&n!==document.activeElement)n.value=r.follow||'';}
   else if(f==='source')renderStats();
 });
-function paintRow(r){
-  const tr=$('#tTable tr[data-id="'+r.id+'"]:not(.t-det)');if(!tr)return;
-  tr.classList.toggle('due',isDue(r));
-  const f=tr.querySelector('[data-t="follow"]');if(f&&f!==document.activeElement)f.value=r.follow||'';
-  tr.querySelector('.t-due').innerHTML=dueHtml(r);
-}
-const dueHtml=r=>isDue(r)?'<span class="badge due">Follow up now</span> <button data-ta="done" title="Set the next follow-up one week from today">Followed up</button> ':'';
-let tDelArm='';
-$('#tTable').addEventListener('click',e=>{
-  const b=e.target.closest('[data-ta]');if(!b)return;const r=rowOf(b);if(!r)return;
+$('#tEdit').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ta]'),r=b&&tEditing();if(!r)return;
   if(b.dataset.ta==='del'){
-    askConfirm('Delete this application?',(r.company||'This row')+(r.role?' ('+r.role+')':'')+' will be removed.','Delete').then(ok=>{if(ok){T=T.filter(x=>x!==r);saveT();renderTracker();}});
-  }else if(b.dataset.ta==='details'){
-    if(!tOpen.delete(r.id))tOpen.add(r.id);
-    renderTracker();const n=$('#tTable tr[data-id="'+r.id+'"] [data-ta="details"]');if(n)n.focus();
+    askConfirm('Delete this application?',(r.company||'This row')+(r.role?' ('+r.role+')':'')+' will be removed.','Delete').then(ok=>{if(ok){T=T.filter(x=>x!==r);saveT();closeDialog();}});
   }else if(b.dataset.ta==='done'){
-    r.follow=addDays(todayISO(),7);saveT();renderSummary();paintRow(r);toast('Next follow-up: '+longDate(r.follow));
+    r.follow=addDays(todayISO(),7);saveT();drawEdit(r);$('#tEditDlg [data-close]').focus();toast('Next follow-up: '+longDate(r.follow));
   }else if(b.dataset.ta==='mail'){
-    D.job.company=r.company;D.job.position=r.role;D.email.type='followup';D.email.date=longDate(r.applied);saveDocs();showTab('email');
+    D.job.company=r.company;D.job.position=r.role;D.email.type='followup';D.email.date=longDate(r.applied);saveDocs();closeDialog();showTab('email');
   }
 });
-$('#tAdd').onclick=()=>{resetFilters();T.unshift({id:uid(),company:'',role:'',applied:todayISO(),status:'Applied',follow:addDays(todayISO(),7),notes:''});saveT();renderTracker();};
+$('#tAdd').onclick=()=>{resetFilters();const r={id:uid(),company:'',role:'',applied:todayISO(),status:'Applied',follow:addDays(todayISO(),7),notes:''};T.unshift(r);saveT();renderTracker();openEdit(r.id,'#tAdd');};
 $('#tFromJob').onclick=()=>{
   if(!D.job.company.trim()&&!D.job.position.trim()){toast('Fill in the Job target on the Cover letter or Email tab first.');return;}
   resetFilters();T.unshift({id:uid(),company:D.job.company,role:D.job.position,applied:todayISO(),status:'Applied',follow:addDays(todayISO(),7),notes:'',source:D.job.source||'',posting:D.job.desc||'',resumeId:activeV().id,resumeName:activeV().name});saveT();renderTracker();toast('Added');
@@ -1204,21 +1222,31 @@ $('#tCsv').onclick=()=>{
 
 /* Insights pop-ups: close with the button, Esc or a click outside. */
 let tDlg=null,tBack=null;
-function closeDialog(){if(!tDlg)return;tDlg.hidden=true;tDlg=null;tBack.focus();}
-function openDialog(sel,back){closeMenus();tDlg=$(sel);tBack=$(back);tDlg.hidden=false;tDlg.querySelector('[data-close]').focus();}
+function closeDialog(){
+  if(!tDlg)return;
+  const edit=tDlg.id==='tEditDlg';tDlg.hidden=true;tDlg=null;
+  if(edit){tEditId=null;renderTracker();}
+  const n=tBack&&$(tBack);if(n)n.focus();
+}
+function openDialog(sel,back){closeMenus();tDlg=$(sel);tBack=back;tDlg.hidden=false;tDlg.querySelector('[data-close]').focus();}
 $('#tStatsBtn').onclick=()=>openDialog('#tStatsDlg','#tInsightsBtn');
 $('#tOffersBtn').onclick=()=>openDialog('#tOffersDlg','#tInsightsBtn');
 $('#bChecks').onclick=()=>openDialog('#rChecksDlg','#bChecks');
 $('#bCChecks').onclick=()=>openDialog('#cChecksDlg','#bCChecks');
 $('#bEChecks').onclick=()=>openDialog('#eChecksDlg','#bEChecks');
-['#tStatsDlg','#tOffersDlg','#rChecksDlg','#cChecksDlg','#eChecksDlg'].forEach(sel=>$(sel).addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close]'))closeDialog();}));
+/* A click that starts inside a pop-up (such as selecting text) and ends outside it does not close it. */
+let tDown=null;
+document.addEventListener('pointerdown',e=>{tDown=e.target;},true);
+['#tStatsDlg','#tOffersDlg','#tEditDlg','#rChecksDlg','#cChecksDlg','#eChecksDlg'].forEach(sel=>$(sel).addEventListener('click',e=>{if((e.target===e.currentTarget&&tDown===e.target)||e.target.closest('[data-close]'))closeDialog();}));
 document.addEventListener('keydown',e=>{
-  if(!tDlg)return;
+  if(!tDlg||document.querySelector('[role="alertdialog"]'))return;
   if(e.key==='Escape')closeDialog();
   /* Tab stays inside the pop-up. */
   else if(e.key==='Tab'){
-    const list=[...tDlg.querySelectorAll('button,summary,a[href]')].filter(x=>x.offsetParent),i=list.indexOf(document.activeElement);
-    e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus();
+    const list=[...tDlg.querySelectorAll('button,summary,a[href],input,select,textarea')].filter(x=>x.offsetParent&&!x.disabled),a=document.activeElement,out=!tDlg.contains(a);
+    if(!list.length)return;
+    if(e.shiftKey&&(out||a===list[0])){e.preventDefault();list[list.length-1].focus();}
+    else if(!e.shiftKey&&(out||a===list[list.length-1])){e.preventDefault();list[0].focus();}
   }
 });
 window.addEventListener('hashchange',closeDialog);
