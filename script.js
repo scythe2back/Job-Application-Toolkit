@@ -1031,9 +1031,9 @@ function editHtml(r){
   const inp=(label,key,cls,type)=>`<label class="f${cls?' '+cls:''}"><span>${label}</span><input${type?' type="'+type+'"':''} data-t="${key}" value="${esc(r[key])}" autocomplete="off"></label>`;
   return `<div class="t-grid">
     ${inp('Company','company')}${inp('Role','role')}
-    <label class="f s2"><span>Status</span><select data-t="status" data-status="${esc(r.status)}">${STAT.map(x=>`<option${x===r.status?' selected':''}>${x}</option>`).join('')}</select></label>
-    ${inp('Applied','applied','s2','date')}${inp('Follow up','follow','s2','date')}
-    ${showsInterview(r)?inp('Interview date and time','interview','full','datetime-local'):''}
+    <label class="f"><span>Status</span><select data-t="status" data-status="${esc(r.status)}">${STAT.map(x=>`<option${x===r.status?' selected':''}>${x}</option>`).join('')}</select></label>
+    ${inp('Applied','applied','','date')}${inp('Follow up','follow',showsInterview(r)?'':'full','date')}
+    ${showsInterview(r)?inp('Interview date and time','interview','','datetime-local'):''}
     ${inp('Notes','notes','full')}
     <h3 class="full">Details</h3>
     ${inp('Job link','jobUrl','full')}<div class="full t-link">${linkHtml(r)}</div>
