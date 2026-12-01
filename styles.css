@@ -348,7 +348,8 @@ main.page .qcard>.cat{margin-bottom:8px}
 .a-name{min-width:0}
 .a-co{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .a-ro,.arow .ad,.arow .nx{color:var(--mute);overflow-wrap:anywhere}
-.arow .nx.due{color:var(--warn);font-weight:600}
+.a-meta,.nx-n{margin-top:2px;font-size:12px;color:var(--mute);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow .nx-t.due{color:var(--warn);font-weight:600}
 .stag{--neon:#a8b8c8;--ink-on:#40525f;--chip-text:var(--ink-on);justify-self:start;font-size:12px;font-weight:600;line-height:1.5;color:var(--chip-text);border:1px solid color-mix(in srgb,var(--neon) 70%,transparent);background:color-mix(in srgb,var(--neon) 12%,transparent);border-radius:999px;padding:1px 10px;white-space:nowrap}
 .dlg.edit{max-width:720px;padding:20px;gap:0}
 .dlg.edit .dlg-head{position:sticky;top:-20px;z-index:1;margin:-20px -20px 20px;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
