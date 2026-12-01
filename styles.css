@@ -364,5 +364,10 @@ main.page .qcard>.cat{margin-bottom:8px}
   .arow{grid-template-columns:minmax(0,1fr) 116px;gap:4px 12px;padding:12px 16px}
   .arow.th,.arow .ad{display:none}
   .arow .nx{grid-column:1/-1}
+  .arow .stag{justify-self:end}
   .t-grid{grid-template-columns:minmax(0,1fr)}
+}
+/* Phone: the tab strip fills the space beside the Guide button and fades at its edge instead of being cut off. */
+@media(max-width:900px){
+  .tabs{flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 }

@@ -686,6 +686,8 @@ function showTab(t,fromHash){
   stopPractice();
   Object.keys(PANES).forEach(k=>{$(PANES[k]).hidden=k!==t;});
   document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  /* On phones the tab strip scrolls, so bring the open tab into view. */
+  {const bar=$('#tabs'),on=bar.querySelector('[aria-current]');if(on){const a=bar.getBoundingClientRect(),b=on.getBoundingClientRect();bar.scrollLeft+=b.left-a.left-(a.width-b.width)/2;}}
   closeMenus();document.body.classList.toggle('landing',t==='guide');
   if(t==='cover')renderCoverForm();if(t==='email')renderEmailForm();if(t==='interview')renderInterviewForm();if(t==='ph')renderPhForm();
   refreshActive();
