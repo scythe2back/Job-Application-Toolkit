@@ -366,6 +366,11 @@ main.page .qcard>.cat{margin-bottom:8px}
   .arow .nx{grid-column:1/-1}
   .arow .stag{justify-self:end}
   .t-grid{grid-template-columns:minmax(0,1fr)}
+  .t-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t-foot .badge{grid-column:1/-1;justify-self:start}
+  .t-foot .del{margin-left:0}
+  .t-foot .del:nth-child(4){grid-column:1/-1}
+  .t-foot button{height:40px}
 }
 /* Phone: the tab strip fills the space beside the Guide button and fades at its edge instead of being cut off. */
 @media(max-width:900px){

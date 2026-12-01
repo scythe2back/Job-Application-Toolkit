@@ -1047,7 +1047,7 @@ function editHtml(r){
     ${STAGES.indexOf(r.status)<0?`<label class="f full"><span>Furthest stage reached (used in stats; correct it if needed)</span><select data-t="reached">${STAGES.map((x,i)=>`<option value="${i}"${i===furthest(r)?' selected':''}>${i?x:'Not sent'}</option>`).join('')}</select></label>`:''}
     <label class="f full"><span>Job posting (paste it here, since postings get taken down)</span><textarea data-t="posting" rows="6">${esc(r.posting)}</textarea></label>
   </div>
-  <div class="t-foot"><button data-ta="mail">Follow-up email</button>${isDue(r)?'<span class="badge due">Follow up now</span><button data-ta="done" title="Set the next follow-up one week from today">Followed up</button>':''}<button data-ta="del" class="del">Delete</button></div>`;
+  <div class="t-foot">${isDue(r)?'<span class="badge due">Follow up now</span>':''}<button data-ta="mail">Follow-up email</button>${isDue(r)?'<button data-ta="done" title="Set the next follow-up one week from today">Followed up</button>':''}<button data-ta="del" class="del">Delete</button></div>`;
 }
 /* Search and status filter. Not saved: the full list shows again after a reload. */
 let tFilter='all',tQuery='';
