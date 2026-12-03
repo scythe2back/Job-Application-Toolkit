@@ -1029,6 +1029,16 @@ function resumeOptions(r){
 /* Editing happens in a pop-up, so the list stays a clean table. */
 let tEditId=null;
 const tEditing=()=>T.find(x=>x.id===tEditId)||null;
+/* The stage after this one, for the "Move to" button. Offers and closed applications have none. */
+const nextStatus=r=>{const i=STAGES.indexOf(r.status);return i>=0&&i<STAGES.length-1?STAGES[i+1]:'';};
+function advance(r){
+  const next=nextStatus(r),today=todayISO();if(!next)return;
+  r.status=next;
+  if(next==='Applied'&&!r.applied)r.applied=today;
+  if(next==='Applied'||!r.follow||r.follow<today)r.follow=addDays(today,7);
+  if(next==='Offer')r.follow='';
+  settleStage(r);saveT();renderOffers();
+}
 function editHtml(r){
   const inp=(label,key,cls,type)=>`<label class="f${cls?' '+cls:''}"><span>${label}</span><input${type?' type="'+type+'"':''} data-t="${key}" value="${esc(r[key])}" autocomplete="off"></label>`;
   return `<div class="t-grid">
@@ -1047,7 +1057,7 @@ function editHtml(r){
     ${STAGES.indexOf(r.status)<0?`<label class="f full"><span>Furthest stage reached (used in stats; correct it if needed)</span><select data-t="reached">${STAGES.map((x,i)=>`<option value="${i}"${i===furthest(r)?' selected':''}>${i?x:'Not sent'}</option>`).join('')}</select></label>`:''}
     <label class="f full"><span>Job posting (paste it here, since postings get taken down)</span><textarea data-t="posting" rows="6">${esc(r.posting)}</textarea></label>
   </div>
-  <div class="t-foot">${isDue(r)?'<span class="badge due">Follow up now</span>':''}<button data-ta="mail">Follow-up email</button>${isDue(r)?'<button data-ta="done" title="Set the next follow-up one week from today">Followed up</button>':''}<button data-ta="del" class="del">Delete</button></div>`;
+  <div class="t-foot"><button data-ta="mail"${isDue(r)?'':' class="full"'}>Follow-up email</button>${isDue(r)?'<button data-ta="done" title="Set the next follow-up one week from today">Followed up</button>':''}<button data-ta="del" class="del full">Delete</button></div>`;
 }
 /* Search and status filter. Not saved: the full list shows again after a reload. */
 let tFilter='all',tQuery='';
@@ -1124,10 +1134,17 @@ const metaLine=r=>[r.location,r.setup,r.status==='Offer'?'':r.salary,r.source?'v
 function renderTracker(){
   renderSummary();
   const list=T.filter(matches);
-  $('#tTable').innerHTML=list.length?`<div class="sheet"><div class="arow th" aria-hidden="true"><span>Company and role</span><span>Status</span><span class="ad">Applied</span><span>Next step</span></div>${list.map(r=>{const n=nextStep(r);return`<div class="arow${isDue(r)?' due':''}" role="button" tabindex="0" data-id="${r.id}"><div class="a-name"><div class="a-co">${esc(r.company||'[company]')}</div><div class="a-ro">${esc(r.role||'[role]')}</div>${metaLine(r)?`<div class="a-meta">${esc(metaLine(r))}</div>`:''}</div><span class="stag" data-status="${esc(r.status)}">${esc(r.status)}</span><span class="ad">${r.applied?esc(shortDate(r.applied)):'Not yet'}</span><div class="nx"><div class="nx-t${n.due?' due':''}">${esc(n.t)}</div>${r.notes?`<div class="nx-n" title="${esc(r.notes)}">${esc(r.notes)}</div>`:''}</div></div>`;}).join('')}</div>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
+  $('#tTable').innerHTML=list.length?`<div class="sheet"><div class="arow th" aria-hidden="true"><span>Company and role</span><span>Status</span><span class="ad">Applied</span><span>Next step</span><span></span></div>${list.map(r=>{const n=nextStep(r);return`<div class="arow${isDue(r)?' due':''}" role="button" tabindex="0" data-id="${r.id}"><div class="a-name"><div class="a-co">${esc(r.company||'[company]')}</div><div class="a-ro">${esc(r.role||'[role]')}</div>${metaLine(r)?`<div class="a-meta">${esc(metaLine(r))}</div>`:''}</div><span class="stag" data-status="${esc(r.status)}">${esc(r.status)}</span><span class="ad">${r.applied?esc(shortDate(r.applied)):'Not yet'}</span><div class="nx"><div class="nx-t${n.due?' due':''}">${esc(n.t)}</div>${r.notes?`<div class="nx-n" title="${esc(r.notes)}">${esc(r.notes)}</div>`:''}</div>${nextStatus(r)?`<button type="button" class="mv nxt" data-status="${nextStatus(r)}" data-mv="${r.id}" title="Move to ${nextStatus(r)}" aria-label="Move ${esc(r.company||'this application')} to ${nextStatus(r)}">${nextStatus(r)} &rarr;</button>`:'<span></span>'}</div>`;}).join('')}</div>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
 }
 $('#tTable').addEventListener('click',e=>{
   const b=e.target.closest('[data-te]');if(b){$(b.dataset.te==='add'?'#tAdd':'#tSample').click();return;}
+  const mv=e.target.closest('[data-mv]');
+  if(mv){
+    const r=T.find(x=>x.id===mv.dataset.mv);if(!r)return;
+    advance(r);renderTracker();toast((r.company||'Application')+' moved to '+r.status);
+    const n=$('#tTable [data-mv="'+r.id+'"]')||$('#tTable [data-id="'+r.id+'"]');if(n)n.focus();
+    return;
+  }
   const row=e.target.closest('.arow[data-id]');if(row)openEdit(row.dataset.id,'#tTable [data-id="'+row.dataset.id+'"]');
 });
 $('#tTable').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.arow[data-id]')){e.preventDefault();e.target.click();}});
