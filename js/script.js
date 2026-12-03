@@ -1,7 +1,21 @@
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
-const parseRich=t=>{const out=[];String(t==null?'':t).split(/(\*\*\*[^*\n]+\*\*\*|\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*)/).forEach(p=>{if(!p)return;let m;if((m=p.match(/^\*\*\*([^*]+)\*\*\*$/)))out.push({t:m[1],b:1,i:1});else if((m=p.match(/^\*\*([^*]+)\*\*$/)))out.push({t:m[1],b:1});else if((m=p.match(/^\*([^*]+)\*$/)))out.push({t:m[1],i:1});else out.push({t:p});});return out;};
+const parseRich=t=>{
+  const s=String(t==null?'':t),out=[],re=/\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*)\*/g;
+  let last=0,m;
+  const push=x=>{if(x.t)out.push(x);};
+  while((m=re.exec(s))){
+    const prev=s[m.index-1]||'',next=s[m.index+m[0].length]||'';
+    /* In "2*3*4" the stars are multiplication, not italics. */
+    if(m[3]!==undefined&&(/\w/.test(prev)||/\w/.test(next)))continue;
+    if(m.index>last)push({t:s.slice(last,m.index)});
+    last=m.index+m[0].length;
+    if(m[1]!==undefined)push({t:m[1],b:1,i:1});else if(m[2]!==undefined)push({t:m[2],b:1});else push({t:m[3],i:1});
+  }
+  if(last<s.length)push({t:s.slice(last)});
+  return out;
+};
 const stripRich=t=>parseRich(t).map(x=>x.t).join('');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='resume-gen-harvard-ph-v2';
@@ -129,7 +143,7 @@ const onField=e=>{
   const dd=e.target.dataset&&e.target.dataset.d;
   if(dd){setIn(D,dd,e.target.value);saveDocs();return;}
   const p=e.target.dataset&&e.target.dataset.p;if(!p)return;setPath(p,e.target.value);
-  if(p==='preset'){renderForm();if(tab==='ph')renderPhForm();}
+  if(p==='preset'){renderForm();if(tab==='ph')renderPhForm();const again=$('#form [data-p="preset"]');if(again)again.focus();}
   refresh();};
 $('#form').addEventListener('input',onField);
 $('#form').addEventListener('change',onField);
@@ -297,7 +311,7 @@ function toText(M){
   return stripRich(L.join('\n'))+'\n';
 }
 const rh=t=>parseRich(t).map(x=>{let h=esc(x.t);if(x.i)h='<i>'+h+'</i>';if(x.b)h='<b>'+h+'</b>';return h;}).join('');
-const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const X=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const run=(t,o)=>{o=o||{};return `<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;};
 const rrun=(t,o)=>{o=o||{};return parseRich(t).map(x=>run(x.t,Object.assign({},o,{b:o.b||x.b,i:o.i||x.i}))).join('');};
 const FONTNAME=()=>S.font==='arial'?'Arial':'Times New Roman';
@@ -829,16 +843,27 @@ const LIBS={jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.
 const loadedLibs={};
 function loadLib(url){return loadedLibs[url]||(loadedLibs[url]=new Promise((res,rej)=>{const el=document.createElement('script');el.src=url;el.onload=res;el.onerror=()=>{delete loadedLibs[url];rej(new Error('Could not load a required library. Check your connection.'));};document.head.appendChild(el);}));}
 
+/* The PDF uses a standard font with Western European letters only. Anything else is swapped for a plain look-alike instead of printing as garbage. */
+const WIN1252='€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+const PDF_SWAP={'→':'->','←':'<-','⇒':'=>','≥':'>=','≤':'<=','≠':'!=','−':'-','‐':'-','‑':'-','‒':'-','―':'-',' ':' ',' ':' ',' ':' ',' ':' ',' ':' ',' ':' ','✓':'','✔':'','​':'','‌':'','‍':'','﻿':'','­':''};
+const pdfSafe=t=>String(t==null?'':t).replace(/\t/g,' ').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g,'').replace(/[^\x20-\x7E¡-ÿ\n]/gu,c=>c in PDF_SWAP?PDF_SWAP[c]:WIN1252.indexOf(c)>=0?c:'?');
 /* PDF writer: real selectable text, standard Times font, one column */
 function newPdf(){
   const J=window.jspdf.jsPDF,a4=S.paper==='a4',doc=new J({unit:'pt',format:a4?'a4':'letter'});
   const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),m=54,cw=W-2*m;let y=m;
-  const lh=z=>z*1.15,FONT=S.font==='arial'?'helvetica':'times',F=(st,z)=>{doc.setFont(FONT,st);doc.setFontSize(z);},clean=t=>String(t==null?'':t);
+  const lh=z=>z*1.15,FONT=S.font==='arial'?'helvetica':'times',F=(st,z)=>{doc.setFont(FONT,st);doc.setFontSize(z);},clean=pdfSafe;
   const room=h=>{if(y+h>H-m){doc.addPage();y=m;}};
   const marks=[];
   const styleOf=(base,x)=>{const b=x.b||base==='bold'||base==='bolditalic',i=x.i||base==='italic'||base==='bolditalic';return b&&i?'bolditalic':b?'bold':i?'italic':'normal';};
+  /* A word wider than a whole line (a long web address, say) is cut into pieces that fit. */
+  const fitWord=(tok,avail)=>{
+    F(tok.st,11);if(doc.getTextWidth(tok.t)<=avail)return[tok];
+    const parts=[];let cur='';
+    for(const ch of tok.t){const test=cur+ch;if(cur&&doc.getTextWidth(test)>avail){parts.push({t:cur,st:tok.st});cur=ch;}else cur=test;}
+    if(cur)parts.push({t:cur,st:tok.st});return parts;
+  };
   const wrapRich=(text,base,avail,first)=>{
-    const words=[];parseRich(clean(text)).forEach(x=>{const st=styleOf(base,x);x.t.split(/(\s+)/).forEach(w=>{if(w)words.push({t:w,st:st});});});
+    const words=[];parseRich(clean(text)).forEach(x=>{const st=styleOf(base,x);x.t.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w))words.push({t:w,st:st});else fitWord({t:w,st:st},Math.max(avail,40)).forEach(p=>words.push(p));});});
     const lines=[];let cur=[],wd=0,lim=first==null?avail:first;const sp=t=>/^\s+$/.test(t);
     words.forEach(w=>{F(w.st,11);const ww=doc.getTextWidth(w.t);
       if(sp(w.t)){if(cur.length){cur.push(w);wd+=ww;}return;}
@@ -861,12 +886,12 @@ function newPdf(){
     },
     bullet(t){wrapRich(t,'normal',cw-18).forEach((ln,i)=>{room(lh(11));if(i===0){F('normal',11);doc.text('•',m+7,y+11*.92);}drawLine(ln,m+18,y+11*.92);y+=lh(11);});},
     labeled(label,items){
-      F('bold',11);const lab=label?label+': ':'',lw=lab?doc.getTextWidth(lab):0;
+      F('bold',11);const lab=label?clean(label)+': ':'',lw=lab?doc.getTextWidth(lab):0;
       wrapRich(items,'normal',cw,cw-lw).forEach((ln,i)=>{room(lh(11));if(i===0&&lab){F('bold',11);doc.text(lab,m,y+11*.92);drawLine(ln,m+lw,y+11*.92);}else drawLine(ln,m,y+11*.92);y+=lh(11);});
       y+=1;
     },
     para(t,o){o=o||{};const z=o.sz||11;y+=o.before||0;F(o.st||'normal',z);doc.splitTextToSize(clean(t),cw).forEach(ln=>{room(lh(z));doc.text(ln,m,y+z*.92);y+=lh(z);});},
-    finish(title){doc.setProperties({title:title});return doc.output('blob');}
+    finish(title){doc.setProperties({title:pdfSafe(title)});return doc.output('blob');}
   };
 }
 function buildResume(M){
