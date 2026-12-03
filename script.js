@@ -716,7 +716,7 @@ const aiCards=()=>`<section class="card"><h2>Tailor &amp; import</h2>
   <p class="hint">Claude rewrites your bullets to match a job posting without inventing facts, and saves it as a new version.</p>
   ${GF('Job description','job.desc',D.job.desc,{area:1,rows:5,full:1})}
   <div class="toolbar"><button id="bTailor" class="pri ai-only">Tailor to this job</button></div><div class="status" id="tailorStatus"></div>
-  <p class="hint">Or import a .docx, text PDF or .txt resume as a new version.</p>
+  <p class="hint">Or import a .docx, text PDF or .txt resume as a new version. Without AI, it is sorted by its headings (Education, Experience and so on).</p>
   <div class="toolbar"><button id="bImportPick">Import file</button></div><div class="status" id="importStatus"></div></section>`;
 function addVersion(v){V.list.push(v);V.active=v.id;syncS();renderForm();refresh();saveV();}
 let delArm=0;
@@ -913,7 +913,7 @@ async function extractText(f){
 }
 function coerceResume(o){
   const r=norm(clone(EMPTY)),sv=v=>typeof v==='string'?v.trim():(v==null?'':String(v));
-  ['name','address','phone','email','linkedin','website','objective','dob','civil','citizen'].forEach(k=>{if(o[k]!=null)r[k]=sv(o[k]);});
+  ['name','address','phone','email','linkedin','website','objective','dob','civil','citizen','awards'].forEach(k=>{if(o[k]!=null)r[k]=sv(o[k]);});
   ['education','experience','projects','leadership','trainings','licenses'].forEach(k=>{
     if(Array.isArray(o[k]))r[k]=o[k].filter(e=>e&&typeof e==='object').map(e=>({org:sv(e.org),loc:sv(e.loc),title:sv(e.title),dates:sv(e.dates),bullets:Array.isArray(e.bullets)?e.bullets.map(sv).filter(Boolean).join('\n'):sv(e.bullets)}));
     if(!r[k].length)r[k]=[blank(k)];
@@ -922,6 +922,149 @@ function coerceResume(o){
   if(!r.skills.length)r.skills=[blank('skills')];
   r.preset=S.preset;r.paper=S.paper;r.order=S.order;r.refsMode='request';
   return r;
+}
+/* Sorts plain resume text into sections without AI. It looks for headings such as "Education" and "Experience", then splits each section into entries by dates, bullets and blank lines. Returns null when it finds fewer than two headings. */
+const MON='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const DT='(?:'+MON+'\\.?\\s+(?:19|20)\\d{2}|\\d{1,2}/(?:19|20)\\d{2}|(?:19|20)\\d{2})';
+const PRE='(?:(?:expected|exp\\.?|anticipated)\\s*:?\\s*)?';
+const DATE_RANGE=new RegExp(PRE+DT+'\\s*(?:-|\u2013|\u2014|to)\\s*(?:'+DT+'|present|current|now|ongoing)','i');
+const DATE_ONE=new RegExp('\\b'+PRE+DT+'\\b','i');
+const BULLET=/^\s*[\u2022\u25CF\u25AA\u25A0\u25E6\u00B7*\-\u2013\u2014\u27A2\u27A4\u2713\u25BA]\s+/;
+const SECTION_KINDS=[
+  ['personal',/^personal (information|details|data|profile)$/],
+  ['refs',/^(character )?references?$/],
+  ['education',/^(education(al)?( background| attainment)?( and training)?|academic (background|qualifications?))$/],
+  ['leadership',/^(leadership( (and|,) ?(activities|involvement|service))?|leadership experience|(extracurricular )?activities|extracurricular( activities)?|organi[sz]ations?|affiliations?|involvement|(community|volunteer)( (service|work|involvement|experience))?)$/],
+  ['projects',/^((academic|personal|technical|selected|capstone|key|research) )?projects?( and (labs?|research))?$/],
+  ['trainings',/^(?:seminars?|trainings?|workshops?|courses?|conferences?|professional development)(?:[ ,]+(?:and[ ,]+)?(?:seminars?|trainings?|workshops?|courses?|conferences?|certifications?|attended|completed))*$/],
+  ['licenses',/^(?:(?:professional |civil service )?(?:certifications?|licen[sc]es?|eligibilit(?:y|ies)))(?:[ ,]+(?:and[ ,]+)?(?:professional |civil service )?(?:certifications?|licen[sc]es?|eligibilit(?:y|ies)))*$/],
+  ['experience',/^(((work|professional|relevant|employment|internship|work related) )?(experience|history)|employment( history| record)?|internships?( experience)?)$/],
+  ['awards',/^(?:awards?|honou?rs?|achievements?|recognitions?|scholarships?)(?:[ ,]+(?:and[ ,]+)?(?:awards?|honou?rs?|achievements?|recognitions?|scholarships?|activities))*$/],
+  ['objective',/^(((career|professional|job) )?(objectives?|summary|profile)|(professional|executive|career) summary|about me|research interests?)$/],
+  ['skills',/^(?:(?:(?:technical|core|key|relevant|professional|computer|soft|hard) )?skills(?:[ ,]+(?:and[ ,]+)?(?:interests?|abilities|summary|tools|knowledge))*|skills? (?:set|summary)|core competenc(?:y|ies)|technologies|tools|interests?)$/]
+];
+function headingKind(line){
+  if(BULLET.test(line))return'';
+  const n=line.replace(/[:\uFF1A]\s*$/,'').replace(/&/g,'and').replace(/[^\w\s,/]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+  if(!n||n.length>40||/\d/.test(n)||n.split(' ').length>5)return'';
+  const hit=SECTION_KINDS.find(k=>k[1].test(n));
+  return hit?hit[0]:'';
+}
+function takeDates(s){
+  const m=s.match(DATE_RANGE)||s.match(DATE_ONE);
+  if(!m)return[s,''];
+  const dates=m[0].replace(/\s*(?:-|\u2013|\u2014|\bto\b)\s*/i,' \u2013 ').replace(/\s{2,}/g,' ').trim();
+  const rest=s.replace(m[0],' ').replace(/\(\s*\)/g,' ').replace(/\s{2,}/g,' ').replace(/^[\s|,;)\-\u2013\u2014]+|[\s|,;(\-\u2013\u2014]+$/g,'').trim();
+  return[rest,dates];
+}
+function splitEntries(kind,lines){
+  const out=[],list=kind==='trainings'||kind==='licenses';
+  let cur=null,gap=false;
+  const start=()=>{cur={head:[],bullets:[]};out.push(cur);};
+  lines.forEach(raw=>{
+    const l=raw.trim();
+    if(!l){gap=true;return;}
+    const b=l.match(BULLET);
+    if(b){
+      const t=l.slice(b[0].length).trim();
+      if(list){start();cur.head.push(t);}else{if(!cur)start();cur.bullets.push(t);}
+      gap=false;return;
+    }
+    /* A line that begins in lower case continues the line above, as in wrapped bullets. */
+    if(cur&&!gap&&/^[a-z(]/.test(l)){if(cur.bullets.length)cur.bullets[cur.bullets.length-1]+=' '+l;else cur.head[cur.head.length-1]+=' '+l;return;}
+    const dated=DATE_RANGE.test(l)||DATE_ONE.test(l),curDated=!!cur&&cur.head.some(h=>DATE_RANGE.test(h)||DATE_ONE.test(h));
+    /* In a list of courses, a dated line right under one undated line belongs to it (organizer, then title and date). */
+    const merge=list&&!!cur&&!gap&&!cur.bullets.length&&cur.head.length===1&&!curDated&&dated;
+    /* A school name after a finished entry starts the next school. */
+    const school=kind==='education'&&curDated&&ORG_WORDS.test(l);
+    if(!merge&&(list||!cur||cur.bullets.length||(gap&&cur.head.length)||(dated&&curDated)||school||cur.head.length>=4))start();
+    cur.head.push(l);gap=false;
+  });
+  return out;
+}
+const TITLE_WORDS=/\b(analyst|engineer|intern|manager|officer|developer|technician|assistant|specialist|administrator|consultant|lead|director|associate|coordinator|president|vice|secretary|treasurer|member|volunteer|head|researcher|teacher|instructor|professor|supervisor|representative|agent|trainee|scholar|captain|chair|editor|writer|designer|tutor)\b/i;
+const ORG_WORDS=/\b(university|college|school|institute|academy|inc|corp|corporation|company|ltd|llc|bank|systems|services|solutions|technologies|group|foundation|department|agency|office|association|society|club|organization)\b/i;
+const splitLoc=o=>{
+  const i=o.lastIndexOf(',');if(i<0)return[o,''];
+  const tail=o.slice(i+1).trim();
+  if(tail&&tail.split(/\s+/).length<=3&&!/\d/.test(tail)&&!/^(inc|ltd|llc|corp|co|jr|sr|phd)\.?$/i.test(tail))return[o.slice(0,i).trim(),tail];
+  return[o,''];
+};
+function toEntry(kind,e){
+  let dates='';const parts=[];
+  e.head.forEach(h=>{
+    const[t,d]=takeDates(h);if(d&&!dates)dates=d;
+    t.split(/\s[|\u2013\u2014-]\s|\t+|\s{3,}/).map(x=>x.trim()).filter(Boolean).forEach(p=>parts.push(p));
+  });
+  const bullets=e.bullets.slice();
+  /* One line such as "President, Computer Society, PUP" is split at its commas. */
+  if((kind==='experience'||kind==='leadership')&&parts.length===1&&parts[0].indexOf(',')>0){parts.pop().split(/,\s*/).filter(Boolean).forEach(x=>parts.push(x));}
+  const rest=parts.slice(),take=fn=>{const i=rest.findIndex(fn);return i<0?'':rest.splice(i,1)[0];};
+  let org='',title='',loc='';
+  if(kind==='education'){org=take(p=>ORG_WORDS.test(p))||rest.shift()||'';title=rest.shift()||'';bullets.unshift(...rest.splice(0));}
+  else if((kind==='trainings'||kind==='licenses')&&e.head.length>=2){
+    /* Organizer on the first line, name and date on the second. */
+    const first=takeDates(e.head[0])[0],second=takeDates(e.head[1])[0],s=splitLoc(first);
+    org=s[0];loc=s[1];title=second.split(/\s[|\u2013\u2014-]\s|\t+|\s{3,}/)[0].trim();rest.length=0;
+  }
+  else if(kind==='projects'||kind==='trainings'||kind==='licenses'){title=rest.shift()||'';org=rest.shift()||'';loc=rest.shift()||'';}
+  else{
+    title=take(p=>TITLE_WORDS.test(p)&&!ORG_WORDS.test(p));
+    org=take(p=>ORG_WORDS.test(p))||rest.shift()||'';
+    if(!title)title=rest.shift()||'';
+    loc=rest.shift()||'';
+  }
+  if(!loc&&org&&kind!=='projects'&&kind!=='trainings'&&kind!=='licenses'){const s=splitLoc(org);org=s[0];loc=s[1];}
+  return{org:org,loc:loc,title:title,dates:dates,bullets:bullets};
+}
+function parseSkillLines(lines){
+  const rows=[],loose=[];
+  lines.forEach(raw=>{
+    const l=raw.trim().replace(BULLET,'');if(!l)return;
+    const m=l.match(/^([^:]{2,40}):\s*(.+)$/);
+    if(m)rows.push({label:m[1].trim(),items:m[2].trim()});
+    else if(rows.length&&/^[a-z]/.test(l))rows[rows.length-1].items+=' '+l;
+    else loose.push(l);
+  });
+  if(loose.length)rows.push({label:rows.length?'Other':'Skills',items:loose.join(', ')});
+  return rows;
+}
+function smartParse(text){
+  const sections=[],head=[];let cur=null;
+  text.split('\n').forEach(raw=>{
+    const l=raw.trim(),k=l&&headingKind(l);
+    if(k){cur={kind:k,lines:[]};sections.push(cur);}
+    else if(cur)cur.lines.push(raw);
+    else if(l)head.push(l);
+  });
+  if(sections.length<2)return null;
+  const o={name:'',address:'',phone:'',email:'',linkedin:'',website:'',objective:'',dob:'',civil:'',citizen:'',awards:'',education:[],experience:[],projects:[],leadership:[],trainings:[],licenses:[],skills:[]};
+  /* Contact details come from the lines above the first heading. */
+  const EMAIL=/[^\s@|]+@[^\s@|]+\.[A-Za-z]{2,}/,PHONE=/(\+?\d[\d\s().-]{7,}\d)/,URL=/(?:https?:\/\/|www\.)[^\s|]+|(?:linkedin|github)\.com\/[^\s|]+/i;
+  const segs=[];head.forEach(l=>l.split(/\s*[|\u2022\u00B7]\s*|\t+|\s{3,}/).map(x=>x.trim()).filter(Boolean).forEach(x=>segs.push(x)));
+  const plain=s=>!EMAIL.test(s)&&!URL.test(s)&&!(PHONE.test(s)&&s.replace(/\D/g,'').length>=9);
+  const nameSeg=segs.find(s=>plain(s)&&s.length<=60&&!/\d/.test(s));
+  if(nameSeg){o.name=nameSeg===nameSeg.toUpperCase()?nameSeg.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()):nameSeg;}
+  const em=head.join(' ').match(EMAIL);if(em)o.email=em[0];
+  segs.forEach(s=>{
+    const u=s.match(URL);
+    if(u){if(/linkedin\.com/i.test(u[0])){if(!o.linkedin)o.linkedin=u[0];}else if(!o.website)o.website=u[0];}
+    if(!o.phone&&!EMAIL.test(s)&&!URL.test(s)){const p=s.match(PHONE);if(p&&p[1].replace(/\D/g,'').length>=9)o.phone=p[1].trim();}
+  });
+  o.address=segs.find(s=>s!==nameSeg&&plain(s)&&!(PHONE.test(s)&&s.replace(/\D/g,'').length>=9)&&(/\d/.test(s)||s.indexOf(',')>=0||/\b(street|st\.|city|avenue|ave|road|rd\.|brgy|barangay|philippines|manila)\b/i.test(s)))||'';
+  /* Personal details can be anywhere in the text. */
+  const grab=re=>{const m=text.match(re);return m?m[1].trim():'';};
+  o.dob=grab(/(?:date of birth|birth ?date|dob)\s*[:\-]\s*([^\n|]+)/i);
+  o.civil=grab(/civil status\s*[:\-]\s*([^\n|;,]+)/i);
+  o.citizen=grab(/citizenship\s*[:\-]\s*([^\n|;,]+)/i);
+  sections.forEach(s=>{
+    const lines=s.lines;
+    if(s.kind==='objective')o.objective=(o.objective+' '+lines.map(x=>x.trim()).filter(Boolean).join(' ')).trim();
+    else if(s.kind==='awards')o.awards=(o.awards?o.awards+'\n':'')+lines.map(x=>x.trim().replace(BULLET,'')).filter(Boolean).join('\n');
+    else if(s.kind==='skills')o.skills=o.skills.concat(parseSkillLines(lines));
+    else if(o[s.kind]&&Array.isArray(o[s.kind]))o[s.kind]=o[s.kind].concat(splitEntries(s.kind,lines).map(e=>toEntry(s.kind,e)).filter(e=>e.org||e.title||e.dates||e.bullets.length));
+  });
+  return o;
 }
 function basicParse(text){
   const r=norm(clone(EMPTY)),lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -952,10 +1095,11 @@ Reply with ONLY this JSON:
 RESUME TEXT:
 ${text.slice(0,40000)}`,st);
   }
-  const data=r&&typeof r==='object'&&!Array.isArray(r)?coerceResume(r):basicParse(text);
+  const sorted=r?null:smartParse(text);
+  const data=r&&typeof r==='object'&&!Array.isArray(r)?coerceResume(r):sorted?coerceResume(sorted):basicParse(text);
   addVersion({id:uid(),name:'Imported - '+f.name.replace(/\.[^.]+$/,''),data:data});
   toast('Resume imported as a new version');
-  setStatus('#importStatus',r?'Imported as a new version. Check every field, especially dates and bullets.':'AI was unavailable, so only your contact details were filled and the rest was copied into one Experience entry. Organize it by hand.');
+  setStatus('#importStatus',r?'Imported as a new version. Check every field, especially dates and bullets.':sorted?'Imported without AI. Sections were sorted by their headings, so check every entry, especially titles, dates and which line is the company.':'AI was unavailable and no section headings were found, so only your contact details were filled and the rest was copied into one Experience entry. Organize it by hand.');
 }
 
 

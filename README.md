@@ -47,7 +47,7 @@ When importing a `.csv`, the first row needs a **Company** or **Role** column. W
 - Most of the app works offline, including Word and PDF export.
 - Importing a **PDF** resume needs an internet connection, because the PDF reader is loaded from cdnjs.
 - AI features (tailoring a resume, writing with Claude and interview coaching) are available only when the app runs in an environment that provides Claude. They are hidden or unavailable when you open `index.html` directly.
-- Without AI, an imported resume fills in your contact details and places the rest of the text in one Experience entry for you to organize.
+- Without AI, an imported resume is sorted by its headings (Education, Experience, Skills and so on) into entries. This is a best guess, so check every entry. If no headings are found, it fills in your contact details and places the rest of the text in one Experience entry.
 
 ## Project structure
 
