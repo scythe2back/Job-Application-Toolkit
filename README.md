@@ -14,7 +14,7 @@ There is nothing to install or build.
 
 | Tab | What you can do |
 |---|---|
-| **Resume** | Build Philippine, Harvard / US or academic CV styles, keep several versions, check the ATS checklist, and export to Word, PDF or plain text |
+| **Resume** | Build Philippine, Harvard / US or academic CV styles, keep several versions, check the ATS checklist, and import a .docx, PDF or .txt resume, and export to Word, PDF or plain text |
 | **Cover letter** | Write a letter from your resume and a job target, then export it |
 | **Email** | Draft application, follow-up, thank-you, salary negotiation, reference request, accept, decline and resignation emails |
 | **Tracker** | Manage your applications (see below) |

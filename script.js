@@ -738,7 +738,8 @@ $('#form').addEventListener('click',e=>{
 });
 $('#form').addEventListener('change',e=>{if(e.target.id==='vSel'){V.active=e.target.value;syncS();renderForm();refresh();saveV();}});
 $('#form').addEventListener('input',e=>{if(e.target.id==='vName'){activeV().name=e.target.value||'Untitled';const o=$('#vSel option:checked');if(o)o.textContent=activeV().name;saveV();}});
-$('#fImport').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f);});
+$('#bImport').onclick=()=>$('#fImport').click();
+$('#fImport').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;showSection('Tailor & import');importFile(f);});
 
 /* AI helper */
 let AI;
@@ -953,6 +954,7 @@ ${text.slice(0,40000)}`,st);
   }
   const data=r&&typeof r==='object'&&!Array.isArray(r)?coerceResume(r):basicParse(text);
   addVersion({id:uid(),name:'Imported - '+f.name.replace(/\.[^.]+$/,''),data:data});
+  toast('Resume imported as a new version');
   setStatus('#importStatus',r?'Imported as a new version. Check every field, especially dates and bullets.':'AI was unavailable, so only your contact details were filled and the rest was copied into one Experience entry. Organize it by hand.');
 }
 
