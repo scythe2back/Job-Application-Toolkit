@@ -77,7 +77,10 @@ let S;
 const activeV=()=>V.list.find(v=>v.id===V.active)||V.list[0];
 function syncS(){const v=activeV();v.data=norm(v.data);S=v.data;V.active=v.id;}
 syncS();
-const saveV=()=>{try{localStorage.setItem(VK,JSON.stringify(V));}catch(e){}};
+/* When the browser refuses to save (storage full or blocked), say so now and then instead of failing silently. */
+let lastSaveWarn=0;
+const saveFail=()=>{const n=Date.now();if(n-lastSaveWarn>30000){lastSaveWarn=n;try{toast('Could not save your changes. Browser storage may be full or blocked.');}catch(e){}}};
+const saveV=()=>{try{localStorage.setItem(VK,JSON.stringify(V));}catch(e){saveFail();}};
 const setStatus=(sel,t)=>{const el=$(sel);if(el)el.textContent=t||'';};
 
 /* ---------- form ---------- */
@@ -133,6 +136,13 @@ $('#form').addEventListener('change',onField);
 $('#form').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,a=S[k];
+  /* Deleting an entry that has something typed in it asks first. An empty entry just goes. */
+  const filled=x=>!!x&&typeof x==='object'&&Object.keys(x).some(f=>String(x[f]==null?'':x[f]).trim());
+  if(act==='del'&&filled(a[i])){
+    const gone=a[i];
+    askConfirm('Delete this entry?','It will be removed from "'+activeV().name+'".','Delete').then(ok=>{if(!ok)return;const at=a.indexOf(gone);if(at>=0)a.splice(at,1);renderForm();refresh();});
+    return;
+  }
   if(act==='add')a.push(blank(k));
   else if(act==='del')a.splice(i,1);
   else if(act==='up'&&i>0){const t=a[i-1];a[i-1]=a[i];a[i]=t;}
@@ -394,7 +404,7 @@ const DSAMPLE=()=>({
 let D;
 try{const raw=localStorage.getItem(DK);D=raw?JSON.parse(raw):DSAMPLE();}catch(e){D=DSAMPLE();}
 {const E0=DEMPTY();Object.keys(E0).forEach(k=>{D[k]=Object.assign(E0[k],D[k]||{});});}
-const saveDocs=()=>{try{localStorage.setItem(DK,JSON.stringify(D));}catch(e){}};
+const saveDocs=()=>{try{localStorage.setItem(DK,JSON.stringify(D));}catch(e){saveFail();}};
 function setIn(o,path,val){const k=path.split('.');for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val;}
 
 const GF=(label,path,val,o)=>{o=o||{};const el=o.area?`<textarea data-d="${path}" rows="${o.rows||3}">${esc(val)}</textarea>`:`<input data-d="${path}" value="${esc(val)}" autocomplete="off">`;return `<label class="f ${o.full?'full':''}"><span>${esc(label)}</span>${el}</label>`;};
@@ -743,10 +753,11 @@ $('#themeBtn').onclick=()=>{
   const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
   document.documentElement.dataset.theme=next;
   try{localStorage.setItem('tk-theme',next);}catch(e){}
+  const meta=document.getElementById('metaTheme');if(meta)meta.content=next==='dark'?'#241b16':'#fffaf4';
   const label='Switch to '+(next==='dark'?'light':'dark')+' theme';
   $('#themeBtn').setAttribute('aria-label',label);$('#themeBtn').title=label;
 };
-(()=>{const dark=document.documentElement.dataset.theme==='dark',b=$('#themeBtn'),l='Switch to '+(dark?'light':'dark')+' theme';b.setAttribute('aria-label',l);b.title=l;})();
+(()=>{const dark=document.documentElement.dataset.theme==='dark',b=$('#themeBtn'),l='Switch to '+(dark?'light':'dark')+' theme',meta=document.getElementById('metaTheme');b.setAttribute('aria-label',l);b.title=l;if(meta)meta.content=dark?'#241b16':'#fffaf4';})();
 $('#bImport').onclick=()=>$('#fImport').click();
 $('#fImport').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;showSection('Tailor & import');importFile(f);});
 
@@ -1166,7 +1177,7 @@ function tSample(){const t=todayISO();return[
   {id:uid(),company:'Sample IT Services',role:'IT Security Technician',applied:addDays(t,-1),status:'Applied',follow:addDays(t,6),notes:'',source:'LinkedIn'}];}
 let T=null;try{T=JSON.parse(localStorage.getItem(TK)||'null');}catch(e){}
 if(!Array.isArray(T))T=[];
-const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(T));}catch(e){}};
+const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(T));}catch(e){saveFail();}};
 const OPEN_STAT=['Applied','Assessment','Interview','Final interview'];
 const isDue=r=>OPEN_STAT.indexOf(r.status)>=0&&!!r.follow&&r.follow<=todayISO();
 const SETUPS=['','On-site','Hybrid','Remote'];
@@ -1255,20 +1266,20 @@ function tStats(list){
 function renderStats(){
   const s=tStats(T),cell=(n,of)=>`<td>${n} <small>(${Math.round(n/of*100)}%)</small></td>`;
   const row=x=>`<tr><th scope="row">${esc(x.name)}</th><td>${x.sent}</td>${cell(x.moved,x.sent)}${cell(x.interview,x.sent)}${cell(x.offer,x.sent)}</tr>`;
-  $('#tStats').innerHTML=s.all.sent?`<div class="stats-wrap"><table class="stats"><thead><tr><th scope="col">Source</th><th scope="col">Sent</th><th scope="col">Moved forward</th><th scope="col">Interview</th><th scope="col">Offer</th></tr></thead><tbody>${s.sources.map(row).join('')}</tbody><tfoot>${row(s.all)}</tfoot></table></div><p class="hint" style="margin:8px 0 0">Counts every application you sent, whatever the filter. "Moved forward" means it reached Assessment or later. Add "Where you found the job" under Details to compare sources. With only a few applications, treat percentages as a rough guide.</p>`:'<p class="hint" style="margin:0">Stats appear once you have sent an application.</p>';
+  $('#tStats').innerHTML=s.all.sent?`<div class="stats-wrap"><table class="stats"><thead><tr><th scope="col">Source</th><th scope="col">Sent</th><th scope="col">Moved forward</th><th scope="col">Interview</th><th scope="col">Offer</th></tr></thead><tbody>${s.sources.map(row).join('')}</tbody><tfoot>${row(s.all)}</tfoot></table></div><p class="hint" style="margin:8px 0 0">Counts every application you sent, whatever the filter. "Moved forward" means it reached Assessment or later. Add "Where you found the job" when you edit an application to compare sources. With only a few applications, treat percentages as a rough guide.</p>`:'<p class="hint" style="margin:0">Stats appear once you have sent an application.</p>';
 }
 /* Offers side by side: one column for each application whose status is Offer. */
 function renderOffers(){
   const list=T.filter(r=>r.status==='Offer');
   $('#tOffersBtn').textContent='Compare offers'+(list.length?' ('+list.length+')':'');
   const lines=[['Role',r=>r.role],['Salary',r=>r.salary],['Benefits',r=>r.benefits],['Location',r=>r.location],['Work setup',r=>r.setup],['Resume sent',resumeName],['Notes',r=>r.notes]];
-  $('#tOffers').innerHTML=list.length?`<div class="offers-wrap"><table class="offers" style="--offer-min:${list.length*160}px"><thead><tr><td></td>${list.map(r=>`<th scope="col">${esc(r.company||'[company]')}</th>`).join('')}</tr></thead><tbody>${lines.map(l=>`<tr><th scope="row">${l[0]}</th>${list.map(r=>{const v=String(l[1](r)||'').trim();return v?`<td>${esc(v)}</td>`:'<td class="none">Not recorded</td>';}).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">${list.length<2?'Mark another application as Offer to compare them. ':''}Fill in salary, benefits, location and work setup under Details.</p>`:'<p class="hint">Offers appear here when you set an application\'s status to Offer.</p>';
+  $('#tOffers').innerHTML=list.length?`<div class="offers-wrap"><table class="offers" style="--offer-min:${list.length*160}px"><thead><tr><td></td>${list.map(r=>`<th scope="col">${esc(r.company||'[company]')}</th>`).join('')}</tr></thead><tbody>${lines.map(l=>`<tr><th scope="row">${l[0]}</th>${list.map(r=>{const v=String(l[1](r)||'').trim();return v?`<td>${esc(v)}</td>`:'<td class="none">Not recorded</td>';}).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">${list.length<2?'Mark another application as Offer to compare them. ':''}Fill in salary, benefits, location and work setup when you edit an application.</p>`:'<p class="hint">Offers appear here when you set an application\'s status to Offer.</p>';
 }
 function renderSummary(){
   keepStages();renderStats();renderOffers();
   /* A friendly line at the top of the page. */
   const hello=$('#tHello');
-  if(hello){const h=new Date().getHours(),n=T.filter(isDue).length;hello.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. '+(n?n+(n>1?' follow-ups are':' follow-up is')+' waiting for you.':T.length?'Nothing is due today.':'Add your first application when you are ready.')+' Click a row to edit it.';}
+  if(hello){const h=new Date().getHours(),n=T.filter(isDue).length;hello.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. '+(n?n+(n>1?' follow-ups are':' follow-up is')+' waiting for you.':T.length?'Nothing is due today.':'Add your first application when you are ready.')+(T.length?' Click a row to edit it.':'');}
   const counts={};STAT.forEach(x=>{counts[x]=0;});T.forEach(r=>{counts[r.status]=(counts[r.status]||0)+1;});
   const due=T.filter(isDue).length;
   /* Only stages that have applications get a button, so the row stays short. */
@@ -1292,20 +1303,22 @@ const metaLine=r=>[r.location,r.setup,r.status==='Offer'?'':r.salary,r.source?'v
 function renderTracker(){
   renderSummary();
   const list=T.filter(matches);
-  $('#tTable').innerHTML=list.length?`<div class="sheet"><div class="arow th" aria-hidden="true"><span></span><span>Company and role</span><span>Status</span><span class="ad">Applied</span><span>Next step</span><span></span></div>${list.map(r=>{const n=nextStep(r);return`<div class="arow${isDue(r)?' due':''}" role="button" tabindex="0" data-id="${r.id}"><span class="av" data-status="${esc(r.status)}" aria-hidden="true">${esc((r.company||"?").trim().charAt(0).toUpperCase()||"?")}</span><div class="a-name"><div class="a-co">${esc(r.company||'[company]')}</div><div class="a-ro">${esc(r.role||'[role]')}</div>${metaLine(r)?`<div class="a-meta">${esc(metaLine(r))}</div>`:''}</div><span class="stag" data-status="${esc(r.status)}">${esc(r.status)}</span><span class="ad">${r.applied?esc(shortDate(r.applied)):'Not yet'}</span><div class="nx"><div class="nx-t${n.due?' due':''}">${esc(n.t)}</div>${r.notes?`<div class="nx-n" title="${esc(r.notes)}">${esc(r.notes)}</div>`:''}</div>${nextStatus(r)?`<button type="button" class="mv nxt" data-status="${nextStatus(r)}" data-mv="${r.id}" title="Move to ${nextStatus(r)}" aria-label="Move ${esc(r.company||'this application')} to ${nextStatus(r)}">${nextStatus(r)} &rarr;</button>`:'<span></span>'}</div>`;}).join('')}</div>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
+  $('#tTable').innerHTML=list.length?`<div class="sheet"><div class="arow th" aria-hidden="true"><span></span><span>Company and role</span><span>Status</span><span class="ad">Applied</span><span>Next step</span><span></span></div>${list.map(r=>{const n=nextStep(r);return`<div class="arow${isDue(r)?' due':''}" data-id="${r.id}"><span class="av" data-status="${esc(r.status)}" aria-hidden="true">${esc((r.company||"?").trim().charAt(0).toUpperCase()||"?")}</span><div class="a-name"><button type="button" class="a-open" aria-label="Edit ${esc(r.company||'application')}"><span class="a-co">${esc(r.company||'[company]')}</span><span class="a-ro">${esc(r.role||'[role]')}</span>${metaLine(r)?`<span class="a-meta">${esc(metaLine(r))}</span>`:''}</button></div><span class="stag" data-status="${esc(r.status)}">${esc(r.status)}</span><span class="ad">${r.applied?esc(shortDate(r.applied)):'Not yet'}</span><div class="nx"><div class="nx-t${n.due?' due':''}">${esc(n.t)}</div>${r.notes?`<div class="nx-n" title="${esc(r.notes)}">${esc(r.notes)}</div>`:''}</div>${nextStatus(r)?`<button type="button" class="mv nxt" data-status="${nextStatus(r)}" data-mv="${r.id}" title="Move to ${nextStatus(r)}" aria-label="Move ${esc(r.company||'this application')} to ${nextStatus(r)}">${nextStatus(r)} &rarr;</button>`:'<span></span>'}</div>`;}).join('')}</div>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#9cc9f5"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#ffd966"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#9be27a"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
 }
 $('#tTable').addEventListener('click',e=>{
   const b=e.target.closest('[data-te]');if(b){$(b.dataset.te==='add'?'#tAdd':'#tSample').click();return;}
   const mv=e.target.closest('[data-mv]');
   if(mv){
     const r=T.find(x=>x.id===mv.dataset.mv);if(!r)return;
+    /* A quick double click should move an application one stage, not two. */
+    if(Date.now()-lastMove<450)return;lastMove=Date.now();
     advance(r);renderTracker();toast((r.company||'Application')+' moved to '+r.status);burst(r.id,r.status==='Offer');
-    const n=$('#tTable [data-mv="'+r.id+'"]')||$('#tTable [data-id="'+r.id+'"]');if(n)n.focus();
+    const n=$('#tTable [data-mv="'+r.id+'"]')||$('#tTable [data-id="'+r.id+'"] .a-open');if(n)n.focus();
     return;
   }
-  const row=e.target.closest('.arow[data-id]');if(row)openEdit(row.dataset.id,'#tTable [data-id="'+row.dataset.id+'"]');
+  const row=e.target.closest('.arow[data-id]');if(row)openEdit(row.dataset.id,'#tTable [data-id="'+row.dataset.id+'"] .a-open');
 });
-$('#tTable').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.arow[data-id]')){e.preventDefault();e.target.click();}});
+let lastMove=0;
 $('#tSearch').addEventListener('input',e=>{tQuery=e.target.value.trim().toLowerCase();renderTracker();});
 $('#tSummary').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tFilter=b.dataset.tf;renderTracker();const n=$('#tSummary [data-tf="'+tFilter+'"]');if(n)n.focus();});
 /* A small burst of confetti when an application moves forward (bigger for an offer). It is hidden for people who prefer less motion. */
@@ -1515,7 +1528,7 @@ $('#fCsv').addEventListener('change',e=>{const f=e.target.files[0];e.target.valu
 const IK='resume-gen-interview-v1';
 let I=null;try{I=JSON.parse(localStorage.getItem(IK)||'null');}catch(e){}
 I=Object.assign({star:{},ai:[]},I||{});
-const saveI=()=>{try{localStorage.setItem(IK,JSON.stringify(I));}catch(e){}};
+const saveI=()=>{try{localStorage.setItem(IK,JSON.stringify(I));}catch(e){saveFail();}};
 const hashStr=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'b'+(h>>>0).toString(36);};
 const BASE_Q=[
  {c:'Opener',q:'Tell me about yourself.',t:'Use a 60 to 90 second arc: your present role or studies, two relevant achievements, and why this job. Do not recite your resume.'},
