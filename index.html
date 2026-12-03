@@ -7,41 +7,41 @@
 <meta name="description" content="Make an ATS-friendly resume or CV, cover letter and application emails, track your job applications and practice for interviews, all in your browser.">
 <meta name="application-name" content="Job Application Toolkit">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#201f22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fffaf4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#241b16" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Job Application Toolkit">
 <meta property="og:title" content="Job Application Toolkit">
 <meta property="og:description" content="Make an ATS-friendly resume or CV, cover letter and application emails, track your job applications and practice for interviews, all in your browser.">
 <meta property="og:locale" content="en_PH">
 <meta property="og:url" content="https://jobtoolkit-omega.vercel.app/">
-<meta property="og:image" content="https://jobtoolkit-omega.vercel.app/og-image.png">
+<meta property="og:image" content="https://jobtoolkit-omega.vercel.app/assets/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Job Application Toolkit logo and description">
 <link rel="canonical" href="https://jobtoolkit-omega.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jobtoolkit-omega.vercel.app/og-image.png">
+<meta name="twitter:image" content="https://jobtoolkit-omega.vercel.app/assets/og-image.png">
 <meta name="twitter:image:alt" content="Job Application Toolkit logo and description">
 <meta name="twitter:title" content="Job Application Toolkit">
 <meta name="twitter:description" content="Make an ATS-friendly resume or CV, cover letter and application emails, track your job applications and practice for interviews, all in your browser.">
-<link rel="stylesheet" href="styles.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237a1f2b'/%3E%3Cpath d='M10 7h8l5 5v13H10z' fill='%23fff'/%3E%3Cpath d='M13 19l2.6 2.6L20.5 16' fill='none' stroke='%237a1f2b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 
 
 </head>
 <body>
 <header class="top">
-  <h1><svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--acc)"/><path d="M10 7h8l5 5v13H10z" fill="var(--on-acc)" opacity=".95"/><path d="M18 7v5h5" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 19l2.6 2.6L20.5 16" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wm">Job<span> Application</span> Toolkit</span></h1>
+  <h1><button class="brand" data-go="guide" aria-label="Job Application Toolkit. Open the guide."><svg class="logo" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--acc)"/><rect x="10" y="19" width="28" height="18" rx="5" fill="var(--on-acc)"/><path d="M18 19v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" fill="none" stroke="var(--on-acc)" stroke-width="3" stroke-linecap="round"/><rect x="21" y="25" width="6" height="6" rx="2" fill="var(--acc)"/><path d="M33 9c4 0 6 2 6 6-4 0-6-2-6-6z" fill="#8fb98b"/></svg><span class="wm">Job<span> Application</span> Toolkit</span></button></h1>
   <nav class="tabs" id="tabs" aria-label="Sections"><button data-tab="resume" aria-current="page">Resume</button><button data-tab="cover">Cover letter</button><button data-tab="email">Email</button><button data-tab="tracker">Tracker</button><button data-tab="interview">Interview</button><button data-tab="ph">PH tools</button></nav>
-  <button class="help" data-go="guide" aria-label="Open the guide">Guide</button>
 </header>
 <main id="paneGuide" class="wide" hidden>
   <div class="guide">
     <div class="hero">
       <div class="hero-text">
-        <h2>Job Application <span>Toolkit</span></h2>
+        <h2>Everything you need to apply, <span>in one place</span>.</h2>
         <p>Make an ATS-friendly resume or CV, a cover letter and application emails, then track your applications and practice for interviews. Everything runs in your browser.</p>
         <div class="hero-actions"><button class="pri big" data-go="resume">Start building</button><button class="big" data-go="tracker">Open tracker</button></div>
       </div>
@@ -115,7 +115,7 @@
 </main>
 <main id="paneTracker" class="wide" hidden>
   <header class="phead">
-    <div><h2>Tracker</h2><p>Follow each application from wishlist to offer. Click a row to edit it.</p></div>
+    <div><h2>Tracker</h2><p id="tHello">Follow each application from wishlist to offer. Click a row to edit it.</p></div>
     <div class="pacts">
       <input type="search" id="tSearch" placeholder="Search applications" aria-label="Search applications" autocomplete="off">
       <button id="tAdd" class="pri">+ Add application</button>
@@ -180,8 +180,8 @@
 
 
 
-<script src="jszip.min.js"></script>
-<script src="jspdf.min.js"></script>
-<script src="script.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/jspdf.min.js"></script>
+<script src="js/script.js"></script>
 </body>
 </html>

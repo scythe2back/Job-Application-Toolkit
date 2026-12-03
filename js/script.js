@@ -1257,6 +1257,9 @@ function renderOffers(){
 }
 function renderSummary(){
   keepStages();renderStats();renderOffers();
+  /* A friendly line at the top of the page. */
+  const hello=$('#tHello');
+  if(hello){const h=new Date().getHours(),n=T.filter(isDue).length;hello.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+'. '+(n?n+(n>1?' follow-ups are':' follow-up is')+' waiting for you.':T.length?'Nothing is due today.':'Add your first application when you are ready.')+' Click a row to edit it.';}
   const counts={};STAT.forEach(x=>{counts[x]=0;});T.forEach(r=>{counts[r.status]=(counts[r.status]||0)+1;});
   const due=T.filter(isDue).length;
   /* Only stages that have applications get a button, so the row stays short. */
@@ -1280,14 +1283,14 @@ const metaLine=r=>[r.location,r.setup,r.status==='Offer'?'':r.salary,r.source?'v
 function renderTracker(){
   renderSummary();
   const list=T.filter(matches);
-  $('#tTable').innerHTML=list.length?`<div class="sheet"><div class="arow th" aria-hidden="true"><span>Company and role</span><span>Status</span><span class="ad">Applied</span><span>Next step</span><span></span></div>${list.map(r=>{const n=nextStep(r);return`<div class="arow${isDue(r)?' due':''}" role="button" tabindex="0" data-id="${r.id}"><div class="a-name"><div class="a-co">${esc(r.company||'[company]')}</div><div class="a-ro">${esc(r.role||'[role]')}</div>${metaLine(r)?`<div class="a-meta">${esc(metaLine(r))}</div>`:''}</div><span class="stag" data-status="${esc(r.status)}">${esc(r.status)}</span><span class="ad">${r.applied?esc(shortDate(r.applied)):'Not yet'}</span><div class="nx"><div class="nx-t${n.due?' due':''}">${esc(n.t)}</div>${r.notes?`<div class="nx-n" title="${esc(r.notes)}">${esc(r.notes)}</div>`:''}</div>${nextStatus(r)?`<button type="button" class="mv nxt" data-status="${nextStatus(r)}" data-mv="${r.id}" title="Move to ${nextStatus(r)}" aria-label="Move ${esc(r.company||'this application')} to ${nextStatus(r)}">${nextStatus(r)} &rarr;</button>`:'<span></span>'}</div>`;}).join('')}</div>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
+  $('#tTable').innerHTML=list.length?`<div class="sheet"><div class="arow th" aria-hidden="true"><span></span><span>Company and role</span><span>Status</span><span class="ad">Applied</span><span>Next step</span><span></span></div>${list.map(r=>{const n=nextStep(r);return`<div class="arow${isDue(r)?' due':''}" role="button" tabindex="0" data-id="${r.id}"><span class="av" data-status="${esc(r.status)}" aria-hidden="true">${esc((r.company||"?").trim().charAt(0).toUpperCase()||"?")}</span><div class="a-name"><div class="a-co">${esc(r.company||'[company]')}</div><div class="a-ro">${esc(r.role||'[role]')}</div>${metaLine(r)?`<div class="a-meta">${esc(metaLine(r))}</div>`:''}</div><span class="stag" data-status="${esc(r.status)}">${esc(r.status)}</span><span class="ad">${r.applied?esc(shortDate(r.applied)):'Not yet'}</span><div class="nx"><div class="nx-t${n.due?' due':''}">${esc(n.t)}</div>${r.notes?`<div class="nx-n" title="${esc(r.notes)}">${esc(r.notes)}</div>`:''}</div>${nextStatus(r)?`<button type="button" class="mv nxt" data-status="${nextStatus(r)}" data-mv="${r.id}" title="Move to ${nextStatus(r)}" aria-label="Move ${esc(r.company||'this application')} to ${nextStatus(r)}">${nextStatus(r)} &rarr;</button>`:'<span></span>'}</div>`;}).join('')}</div>`:T.length?'<p class="hint">No applications match this search or filter.</p>':'<div class="empty"><svg viewBox="0 0 200 144" aria-hidden="true" focusable="false"><ellipse class="e-blob" cx="100" cy="74" rx="94" ry="66"/><rect class="e-card" x="40" y="22" width="124" height="28" rx="8"/><circle cx="56" cy="36" r="5" fill="#3da9ff"/><rect class="e-line" x="69" y="30" width="62" height="4" rx="2"/><rect class="e-line" x="69" y="39" width="40" height="3" rx="1.5"/><rect class="e-card" x="40" y="58" width="124" height="28" rx="8"/><circle cx="56" cy="72" r="5" fill="#e6c700"/><rect class="e-line" x="69" y="66" width="50" height="4" rx="2"/><rect class="e-line" x="69" y="75" width="56" height="3" rx="1.5"/><rect class="e-card" x="40" y="94" width="124" height="28" rx="8"/><circle cx="56" cy="108" r="5" fill="#2fcf12"/><rect class="e-line" x="69" y="102" width="70" height="4" rx="2"/><rect class="e-line" x="69" y="111" width="34" height="3" rx="1.5"/><circle class="e-plus" cx="164" cy="112" r="17"/><path class="e-sign" d="M156 112h16M164 104v16"/></svg><h3>No applications yet</h3><p>Add your first application to follow its stage, interviews and follow-ups.</p><div class="toolbar"><button class="pri" data-te="add">+ Add application</button><button data-te="sample">Load sample</button></div></div>';
 }
 $('#tTable').addEventListener('click',e=>{
   const b=e.target.closest('[data-te]');if(b){$(b.dataset.te==='add'?'#tAdd':'#tSample').click();return;}
   const mv=e.target.closest('[data-mv]');
   if(mv){
     const r=T.find(x=>x.id===mv.dataset.mv);if(!r)return;
-    advance(r);renderTracker();toast((r.company||'Application')+' moved to '+r.status);
+    advance(r);renderTracker();toast((r.company||'Application')+' moved to '+r.status);burst(r.id,r.status==='Offer');
     const n=$('#tTable [data-mv="'+r.id+'"]')||$('#tTable [data-id="'+r.id+'"]');if(n)n.focus();
     return;
   }
@@ -1296,6 +1299,17 @@ $('#tTable').addEventListener('click',e=>{
 $('#tTable').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.arow[data-id]')){e.preventDefault();e.target.click();}});
 $('#tSearch').addEventListener('input',e=>{tQuery=e.target.value.trim().toLowerCase();renderTracker();});
 $('#tSummary').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tFilter=b.dataset.tf;renderTracker();const n=$('#tSummary [data-tf="'+tFilter+'"]');if(n)n.focus();});
+/* A small burst of confetti when an application moves forward (bigger for an offer). It is hidden for people who prefer less motion. */
+function burst(id,big){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const row=$('#tTable [data-id="'+id+'"]');if(!row)return;
+  const box=row.getBoundingClientRect(),cols=['#c8553d','#e9b44c','#8fb98b','#f2a488','#9cc9f5'];
+  for(let i=0;i<(big?28:14);i++){
+    const d=document.createElement('span');d.className='conf';
+    d.style.cssText='left:'+Math.max(box.width-110,10)+'px;top:'+box.height/2+'px;background:'+cols[i%cols.length]+';--x:'+Math.round(Math.random()*260-130)+'px;--y:'+Math.round(Math.random()*-130-10)+'px;--r:'+Math.round(Math.random()*360)+'deg';
+    row.appendChild(d);setTimeout(()=>d.remove(),1000);
+  }
+}
 function drawEdit(r,focus){
   $('#tEdit').innerHTML=editHtml(r);
   const n=focus&&$('#tEdit [data-t="'+focus+'"]');if(n)n.focus();

@@ -21,7 +21,7 @@ There is nothing to install or build.
 | **Interview** | Practice common questions, build STAR answers and use a practice timer |
 | **PH tools** | Copy declaration and data privacy wording, and prepare a worksheet for CS Form 212 (Personal Data Sheet) |
 
-The **Guide** button gives an overview and holds backup and restore.
+Click the logo at the top left to open the **Guide**. It gives an overview and holds backup and restore.
 
 ### Tracker
 
@@ -39,7 +39,7 @@ When importing a `.csv`, the first row needs a **Company** or **Role** column. W
 - Everything is saved in your browser's local storage, on your own device. The app has no accounts and no server of its own.
 - People who use the same browser profile can see and change your data.
 - Clearing browser data erases it. Opening the app from a different location or browser may show it empty.
-- Use **Guide → Download backup** regularly. **Restore backup** replaces the data in the browser with the backup's contents.
+- Use **Guide → Download backup** regularly (click the logo to open the Guide). **Restore backup** replaces the data in the browser with the backup's contents.
 - Backup files are not encrypted and contain personal details. Store them somewhere private.
 
 ## Internet and AI features
@@ -51,19 +51,20 @@ When importing a `.csv`, the first row needs a **Company** or **Role** column. W
 
 ## Project structure
 
-| File | Contents |
+| Path | Contents |
 |---|---|
 | `index.html` | Page markup |
-| `styles.css` | Styles, including light and dark themes |
-| `script.js` | Application logic |
-| `jszip.min.js` | [JSZip](https://stuk.github.io/jszip/) 3.10.1, used for Word files |
-| `jspdf.min.js` | [jsPDF](https://github.com/parallax/jsPDF) 2.5.1, used for PDF export |
-| `sora.woff2` | [Sora](https://github.com/sora-xor/sora-font) heading font, under the license in `sora-LICENSE.txt` |
-| `og-image.png` | Preview image for shared links |
+| `css/styles.css` | Styles, including light and dark themes |
+| `js/script.js` | Application logic |
+| `vendor/jszip.min.js` | [JSZip](https://stuk.github.io/jszip/) 3.10.1, used for Word files |
+| `vendor/jspdf.min.js` | [jsPDF](https://github.com/parallax/jsPDF) 2.5.1, used for PDF export |
+| `assets/fonts/` | [Fraunces](https://github.com/undercasetype/Fraunces) (headings) and [Nunito](https://github.com/googlefonts/nunito) (text), with their licenses |
+| `assets/icons/` | Site icon files |
+| `assets/og-image.png` | Preview image for shared links |
 
 ## Notes
 
 - The sample details are fictional.
 - The ATS checklist is guidance and does not guarantee how an employer's system reads a resume.
 - The PDS worksheet does not replace the official CS Form 212. Check the job posting for the current form.
-- JSZip, jsPDF and the Sora font are third-party work under their own licenses.
+- JSZip, jsPDF, Fraunces and Nunito are third-party work under their own licenses.
