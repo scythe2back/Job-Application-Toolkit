@@ -738,6 +738,15 @@ $('#form').addEventListener('click',e=>{
 });
 $('#form').addEventListener('change',e=>{if(e.target.id==='vSel'){V.active=e.target.value;syncS();renderForm();refresh();saveV();}});
 $('#form').addEventListener('input',e=>{if(e.target.id==='vName'){activeV().name=e.target.value||'Untitled';const o=$('#vSel option:checked');if(o)o.textContent=activeV().name;saveV();}});
+/* Theme switch: remembers the choice on this device. */
+$('#themeBtn').onclick=()=>{
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('tk-theme',next);}catch(e){}
+  const label='Switch to '+(next==='dark'?'light':'dark')+' theme';
+  $('#themeBtn').setAttribute('aria-label',label);$('#themeBtn').title=label;
+};
+(()=>{const dark=document.documentElement.dataset.theme==='dark',b=$('#themeBtn'),l='Switch to '+(dark?'light':'dark')+' theme';b.setAttribute('aria-label',l);b.title=l;})();
 $('#bImport').onclick=()=>$('#fImport').click();
 $('#fImport').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;showSection('Tailor & import');importFile(f);});
 

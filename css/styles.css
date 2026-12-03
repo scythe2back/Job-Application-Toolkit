@@ -388,3 +388,9 @@ main.page .qcard>.cat{margin-bottom:8px}
   .tabs{flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 24px),transparent)}
 }
 @media(prefers-reduced-motion:reduce){.conf{display:none}}
+/* Light and dark theme switch */
+.themebtn{margin-left:auto;flex:none;display:grid;place-items:center;width:38px;height:38px;min-height:0;padding:0;border-radius:50%}
+.themebtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.themebtn:hover svg{transform:rotate(25deg)}
+.themebtn .i-sun,:root[data-theme="dark"] .themebtn .i-moon{display:none}
+:root[data-theme="dark"] .themebtn .i-sun{display:block}
