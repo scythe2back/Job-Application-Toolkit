@@ -34,6 +34,8 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-sh
 .f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute);font-weight:700}
 .f.full{grid-column:1/-1}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* When a label wraps onto two lines, the boxes in that row still line up along the bottom. */
+.grid>.f{justify-content:flex-end}
 .hint{font-size:12.5px;color:var(--mute);margin:0 0 10px}
 .status{font-size:12px;color:var(--mute);margin-top:8px;min-height:16px;white-space:pre-wrap}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px}
