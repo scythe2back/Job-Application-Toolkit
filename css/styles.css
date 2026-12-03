@@ -396,3 +396,11 @@ main.page .qcard>.cat{margin-bottom:8px}
 .themebtn:hover svg{transform:rotate(25deg)}
 .themebtn .i-sun,:root[data-theme="dark"] .themebtn .i-moon{display:none}
 :root[data-theme="dark"] .themebtn .i-sun{display:block}
+/* Version & format: two labeled groups with room between them */
+.subhead{margin:0 0 12px;font:800 11px/1.2 var(--fb);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.subhead:not(:first-of-type){margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.vbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.vbtns button{min-height:34px;padding:0 12px;font-size:13px}
+.vbtns .del{margin-left:auto;padding:0 8px;border-color:transparent;background:none;color:var(--bad)}
+.vbtns .del:hover{background:var(--hover)}
+.grid+.toolbar{margin-top:14px}

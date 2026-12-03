@@ -702,16 +702,16 @@ function initTabs(){const h=(location.hash||'').replace('#','');
 
 
 /* ===== Versions, AI, PDF, import ===== */
-const vCard=()=>`<section class="card"><h2>Version &amp; format</h2><div class="grid">
+const vCard=()=>`<section class="card"><h2>Version &amp; format</h2><h3 class="subhead">Version</h3><div class="grid">
   <label class="f"><span>Active version</span><select id="vSel">${V.list.map(v=>`<option value="${v.id}"${v.id===V.active?' selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
   <label class="f"><span>Version name</span><input id="vName" value="${esc(activeV().name)}" autocomplete="off"></label></div>
-  <div class="toolbar"><button data-v="new">New blank</button><button data-v="cv">New academic CV</button><button data-v="dup">Duplicate</button><button data-v="del">Delete</button></div>
-  <p class="hint">One version per kind of job. Edits apply to the active version.</p>
+  <div class="vbtns"><button data-v="new">New blank</button><button data-v="cv">Academic CV</button><button data-v="dup">Duplicate</button><button data-v="del" class="del">Delete</button></div>
+  <h3 class="subhead">Format</h3>
   <div class="grid">
     ${SEL('Checklist style','preset',S.preset,[['ph','Philippine resume'],['us','Harvard / US'],['cv','Academic CV (multi-page)']],1)}
     ${SEL('Font','font',S.font,[['times','Times New Roman'],['arial','Arial']])}
-    ${SEL('Paper size','paper',S.paper,[['letter','Letter / short bond (8.5 x 11 in)'],['a4','A4']])}
-    ${S.preset!=='ph'?'':SEL('Section order','order',S.order,[['edu','Education first (students, fresh grads)'],['exp','Experience first (experienced)']])}${S.preset!=='ph'?'':SEL('Declaration line at the end','declaration',S.declaration,[['none','None'],['certify','"True and correct" statement'],['consent','Statement + data privacy consent']],1)}</div></section>`;
+    ${SEL('Paper size','paper',S.paper,[['letter','Letter (short bond)'],['a4','A4']])}
+    ${S.preset!=='ph'?'':SEL('Section order','order',S.order,[['edu','Education first (students, fresh grads)'],['exp','Experience first (experienced)']],1)}${S.preset!=='ph'?'':SEL('Declaration line at the end','declaration',S.declaration,[['none','None'],['certify','"True and correct" statement'],['consent','Statement + data privacy consent']],1)}</div></section>`;
 const aiCards=()=>`<section class="card"><h2>Tailor &amp; import</h2>
   <p class="hint">Claude rewrites your bullets to match a job posting without inventing facts, and saves it as a new version.</p>
   ${GF('Job description','job.desc',D.job.desc,{area:1,rows:5,full:1})}
